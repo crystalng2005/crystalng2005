@@ -116,7 +116,7 @@ def palace(c, part, season, festival):
     s += text(30, 96, HELLO[part] + (", and happy Lunar New Year" if festival == "new year" else ", and happy Mid-Autumn Festival" if festival else " from Warwick"), 25, c["acc"], "600")
     s += text(26, 178, "I’m Crystal", 88, c["ink"], "serif")
     y = 236
-    for a, b in (("3rd year CS", "at the University of Warwick"), ("Secretary", "of UWCS"), ("Intern", "at WMG")):
+    for a, b in (("3rd year CS", "at the University of Warwick"), ("Secretary", "of UWCS"), ("Former Intern", "at WMG")):
         s += text(30, y, a, 27, c["ink"], "600") + text(30 + width(a + " ", 27, "600"), y, b, 27, c["sub"])
         y += 41
     s += seal(30, 358, 62, c) + fret(112, 370, 13, 6, c["line"], 3)
