@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/palace-dark.svg"><img alt="I’m Crystal. 3rd year CS at the University of Warwick, Secretary of UWCS, Former Intern at WMG. A shih tzu sits before an imperial Chinese palace that changes with the time of day and the season." src="assets/palace-light.svg" width="100%"></picture>
+<img alt="I’m Crystal. 3rd year CS at the University of Warwick, Secretary of UWCS, Former Intern at WMG. Palace gates open onto an imperial Chinese courtyard that changes with the time of day and the season, where a shih tzu waits on the steps." src="assets/palace-gate.svg" width="100%">
 
 <p align="center">
   <a href="https://www.linkedin.com/in/crystalng2005/"><b>LinkedIn</b></a> &nbsp;·&nbsp;
@@ -6,7 +6,7 @@
   <a href="https://github.com/crystalng2005?tab=repositories"><b>Projects</b></a>
 </p>
 
-### Projects
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/head-projects-dark.svg"><img alt="Projects" src="assets/head-projects-light.svg" width="100%"></picture></h3>
 
 <div align="center">
 
@@ -17,7 +17,7 @@
 
 </div>
 
-### Experience
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/head-experience-dark.svg"><img alt="Experience" src="assets/head-experience-light.svg" width="100%"></picture></h3>
 
 <div align="center">
 
@@ -25,16 +25,14 @@
 
 </div>
 
-### Tech Stack
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/head-tech-dark.svg"><img alt="Tech Stack" src="assets/head-tech-light.svg" width="100%"></picture></h3>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/tech-dark.svg"><img alt="Python, Java, C++, Haskell, Git, Linux, LaTeX and Parallelism" src="assets/tech-light.svg" width="100%"></picture>
 
-### Community
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/head-community-dark.svg"><img alt="Community" src="assets/head-community-light.svg" width="100%"></picture></h3>
 
-- **Secretary and Gender Inclusivity Officer**, University of Warwick Computing Society (UWCS)
-- **Ambassador**, Department of Computer Science
-- **Scholar Ambassador**, University of Warwick
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/decrees-dark.svg"><img alt="Secretary and Gender Inclusivity Officer, University of Warwick Computing Society (UWCS). Ambassador, Department of Computer Science. Scholar Ambassador, University of Warwick." src="assets/decrees-light.svg" width="100%"></picture>
 
-### GitHub Activity
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/head-activity-dark.svg"><img alt="GitHub Activity" src="assets/head-activity-light.svg" width="100%"></picture></h3>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg"><img alt="My contributions over the last 30 days, my current streak and the palace rank it earns. The shih tzu plays when I have been active and naps when I have not." src="assets/activity-light.svg" width="100%"></picture>

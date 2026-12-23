@@ -1,5 +1,5 @@
 """Draws the fixed artwork: project cards, article scroll and tech stack. Run by hand after editing."""
-from art import ROOT, T, both, fret, head, pen, svg, text, width
+from art import ROOT, T, both, seal, fret, head, pen, svg, text, width
 
 
 def frame(c, h):
@@ -119,7 +119,52 @@ def tech(c):
     return svg(1200, 156, "Tech stack: " + ", ".join(names), css, s)
 
 
+ICONS = {
+    "projects": '<path d="M-15-12H13V12H-15zM-15-12C-22-12-22-4-15-4M13 12C20 12 20 4 13 4M-8-4H6M-8 3H2"/>',
+    "experience": '<path d="M0-16V14M-9-7H9M-17 2C-16 12-8 16 0 16C8 16 16 12 17 2"/><circle cy="-18" r="3.500"/>',
+    "tech": '<path d="M-13-16H13V6H-13zM-7-16V-21M7-16V-21M0 6V17M-5 6V13M5 6V13M-6-5H6"/>',
+    "community": '<path d="M-20-4C-14-5-10-9-8-14H8C10-9 14-5 20-4zM-13-4V14M13-4V14M-18 14H18M-4 14V3H4V14"/>',
+    "activity": '<path d="M0-3C-4-18 4-18 0-3C10-15 16-9 0-3C15-3 13 5 0-3C8 9 0 13 0-3C0 13-8 9 0-3C-13 5-15-3 0-3C-16-9-10-15 0-3M0 9V19"/>',
+}
+
+
+def heading(key, title, place):
+    """Section heading between gold rules that end in cloud curls."""
+    def make(c):
+        w = width(title, 42, "serif")
+        s = f'<g transform="translate({600 - w / 2 - 18:.1f} 40)" fill="none" stroke="{c["acc"]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">{ICONS[key]}</g>'
+        s += text(600 - w / 2 + 22, 54, title, 42, c["ink"], "serif") + text(600, 86, place, 21, c["acc"], "600", True)
+        e = w / 2 + 62
+        rule = f'<path d="M-590 40H{-e - 30:.1f}C{-e - 6:.1f} 40 {-e:.1f} 20 {-e - 16:.1f} 18C{-e - 30:.1f} 17 {-e - 30:.1f} 34 {-e - 18:.1f} 32M{-e - 60:.1f} 40C{-e - 46:.1f} 40 {-e - 40:.1f} 56 {-e - 52:.1f} 57C{-e - 62:.1f} 58 {-e - 62:.1f} 47 {-e - 54:.1f} 48" fill="none" stroke="{c["line"]}" stroke-width="3" stroke-linecap="round"/>'
+        return svg(1200, 100, title, "", s + f'<g transform="translate(600 0)">{both(rule)}</g>')
+    return make
+
+
+def decrees(c):
+    """Community roles as three hanging royal decrees."""
+    roles = [("Secretary", ["and Gender Inclusivity", "Officer"], "UWCS"), ("Ambassador", ["Department of", "Computer Science"], "DCS"), ("Scholar Ambassador", ["at the University", "of Warwick"], "Warwick")]
+    css = ".tas{animation:ts 3.8s ease-in-out infinite alternate}@keyframes ts{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}"
+    dark, s = c["bg"] != "#ffffff", ""
+    for i, (title, lines, where) in enumerate(roles):
+        x = 24 + i * 392
+        s += f'<g transform="translate({x} 0)"><path d="M184 8L70 40M184 8L298 40" stroke="{c["line"]}" stroke-width="3"/><circle cx="184" cy="8" r="5" fill="{c["gold"]}" {pen(c, 2.5)}/>'
+        s += f'<rect x="18" y="46" width="332" height="262" fill="{"#211b18" if dark else "#fbf3e2"}" stroke="{c["line"]}" stroke-width="2.500"/><rect x="30" y="64" width="308" height="226" fill="none" stroke="{c["line"]}" stroke-width="2"/>'
+        for y in (36, 298):
+            s += f'<rect x="8" y="{y}" width="352" height="20" rx="4" fill="{c["red"]}" {pen(c)}/><rect x="-2" y="{y + 3}" width="12" height="14" rx="3" fill="{c["gold"]}" {pen(c, 2.6)}/><rect x="358" y="{y + 3}" width="12" height="14" rx="3" fill="{c["gold"]}" {pen(c, 2.6)}/>'
+        s += text(184, 116, title, 31 if len(title) < 12 else 26, c["ink"], "serif", True)
+        for j, l in enumerate(lines):
+            s += text(184, 152 + j * 30, l, 23.5, c["sub"], "400", True)
+        s += text(52, 262, where, 24, c["acc"], "600") + seal(266, 220, 56, c)
+        for t in (4, 364):
+            s += f'<g transform="translate({t} 314)"><path class="tas" d="M0 0V14M-4 14V34M0 14V38M4 14V34" stroke="{c["line"]}" stroke-width="3" stroke-linecap="round"/></g>'
+        s += "</g>"
+    return svg(1200, 360, "Secretary and Gender Inclusivity Officer of UWCS; Department of Computer Science Ambassador; University of Warwick Scholar Ambassador", css, s)
+
+
+HEADINGS = [("projects", "Projects", "The Study"), ("experience", "Experience", "The Harbour"), ("tech", "Tech Stack", "The Workshop"), ("community", "Community", "The Great Hall"), ("activity", "GitHub Activity", "The Garden")]
+
+
 if __name__ == "__main__":
     for theme, colours in T.items():
-        for name, make in (("card-ubiascv", ubiascv), ("card-dissertation", dissertation), ("card-wmg", vessel), ("scroll", scroll), ("tech", tech)):
+        for name, make in (("card-ubiascv", ubiascv), ("card-dissertation", dissertation), ("card-wmg", vessel), ("scroll", scroll), ("tech", tech), ("decrees", decrees), *((f"head-{k}", heading(k, t, p)) for k, t, p in HEADINGS)):
             (ROOT / f"assets/{name}-{theme}.svg").write_text(make(colours), encoding="utf-8")
