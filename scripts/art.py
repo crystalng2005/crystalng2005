@@ -71,20 +71,13 @@ def bloom(x, y, k, petal, heart):
 
 
 def headwear(c, level):
-    """What each palace rank wears: nothing, tiny crown, jade headband, scholar's cap, imperial crown."""
-    if level == 1:
-        return (f'<g transform="translate(6 -66) rotate(7)" stroke-width="2.600"><path fill="{c["gold"]}" d="M-25 4L-30-25L-14-13L0-34L14-13L30-25L25 4C10 9-10 9-25 4z"/><path stroke="{c["red"]}" stroke-width="3.400" d="M-23-3C-9 2 9 2 23-3"/>'
-                + "".join(f'<circle cx="{x}" cy="{y}" r="4" fill="{c["red"]}" stroke-width="2"/>' for x, y in ((-30, -27), (0, -36), (30, -27))) + f'<circle cy="-11" r="4.500" fill="{c["jade"]}" stroke-width="2"/></g>')
-    if level == 2:
-        return f'<path fill="{c["jade"]}" d="M-46-54C-30-66 30-66 46-54L43-43C26-54-26-54-43-43z"/><path fill="{c["gold"]}" d="M0-70L11-57L0-44L-11-57z"/><circle cy="-57" r="4" fill="{c["red"]}" stroke-width="2"/>'
-    if level == 3:
-        return (both('<path fill="#2f2a33" d="M-44-74C-66-84-94-84-112-76C-116-71-114-65-108-64C-90-68-68-66-46-62z"/>')
-                + f'<path fill="#2f2a33" d="M-50-46C-54-72-46-84-32-88C-32-106-18-118 0-118C18-118 32-106 32-88C46-84 54-72 50-46C30-60-30-60-50-46z"/><path stroke="{c["gold"]}" stroke-width="3" d="M-32-86C-14-78 14-78 32-86M-47-56C-28-68 28-68 47-56"/><circle cy="-72" r="7.500" fill="{c["jade"]}" stroke="{c["gold"]}"/>')
+    """A tiny crown at every rank, until 30 days earns the imperial one."""
     if level == 4:
         return (f'<path fill="{c["gold"]}" d="M-50-48L-60-92L-36-76L-24-108L0-82L24-108L36-76L60-92L50-48C28-62-28-62-50-48z"/><path stroke="{c["red"]}" stroke-width="4" d="M-47-60C-26-73 26-73 47-60"/>'
                 + "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c["red"]}"/>' for x, y, r in ((-60, -95, 6), (-24, -111, 7), (24, -111, 7), (60, -95, 6)))
                 + f'<circle cy="-84" r="9" fill="{c["jade"]}"/>' + both(f'<path stroke="{c["gold"]}" stroke-width="3" d="M-58-86V-54"/><circle cx="-58" cy="-50" r="4.500" fill="{c["red"]}" stroke-width="2"/>'))
-    return ""
+    return (f'<g transform="translate(6 -66) rotate(7)" stroke-width="2.600"><path fill="{c["gold"]}" d="M-25 4L-30-25L-14-13L0-34L14-13L30-25L25 4C10 9-10 9-25 4z"/><path stroke="{c["red"]}" stroke-width="3.400" d="M-23-3C-9 2 9 2 23-3"/>'
+            + "".join(f'<circle cx="{x}" cy="{y}" r="4" fill="{c["red"]}" stroke-width="2"/>' for x, y in ((-30, -27), (0, -36), (30, -27))) + f'<circle cy="-11" r="4.500" fill="{c["jade"]}" stroke-width="2"/></g>')
 
 
 def fluff(cx, cy, rx, ry, n, depth, start=-90.0, end=90.0):
