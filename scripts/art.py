@@ -71,9 +71,10 @@ def bloom(x, y, k, petal, heart):
 
 
 def headwear(c, level):
-    """What each palace rank wears: ribbon, peony, helmet tassel, scholar's cap, golden crown."""
+    """What each palace rank wears: nothing, tiny crown, jade headband, scholar's cap, imperial crown."""
     if level == 1:
-        return bloom(48, -52, 1.15, "#ee9fb0", c["gold"])
+        return (f'<g transform="translate(6 -66) rotate(7)" stroke-width="2.600"><path fill="{c["gold"]}" d="M-25 4L-30-25L-14-13L0-34L14-13L30-25L25 4C10 9-10 9-25 4z"/><path stroke="{c["red"]}" stroke-width="3.400" d="M-23-3C-9 2 9 2 23-3"/>'
+                + "".join(f'<circle cx="{x}" cy="{y}" r="4" fill="{c["red"]}" stroke-width="2"/>' for x, y in ((-30, -27), (0, -36), (30, -27))) + f'<circle cy="-11" r="4.500" fill="{c["jade"]}" stroke-width="2"/></g>')
     if level == 2:
         return f'<path fill="{c["jade"]}" d="M-46-54C-30-66 30-66 46-54L43-43C26-54-26-54-43-43z"/><path fill="{c["gold"]}" d="M0-70L11-57L0-44L-11-57z"/><circle cy="-57" r="4" fill="{c["red"]}" stroke-width="2"/>'
     if level == 3:
