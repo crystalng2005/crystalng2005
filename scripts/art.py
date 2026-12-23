@@ -1,13 +1,14 @@
 """Shared drawing helpers: palette, lettering and the shih tzu.
 
-The shih tzu is Crystal's own: white and cream, charcoal-tipped ears, a wispy crown,
-a button nose, an underbite and a short fluffy trim.
+The shih tzu is Crystal's own: white and cream, a round teddy-bear head, ears fading to
+grey, a button nose, an underbite smile and a short fluffy trim.
 
 Standard library only. Lettering uses outlines from Young Serif and Bricolage
 Grotesque (see FONT-LICENSE.txt), so it looks the same on every device.
 """
 import html
 import json
+import math
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -27,6 +28,8 @@ SKY = {  # sky, lower sky, far hills, sun or moon, cloud
 }
 CALM = "@media (prefers-reduced-motion:reduce){*{animation-play-state:paused!important}}"
 BLINK = ".bl{animation:bl 5.5s linear infinite;animation-delay:-1s}@keyframes bl{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}"
+# every so often the underbite smile opens into a pant
+BLINK += ".pant{opacity:0;animation:pant 11s step-end infinite}.grin{animation:grin 11s step-end infinite}@keyframes pant{0%{opacity:0}58%{opacity:1}92%{opacity:0}}@keyframes grin{0%{opacity:1}58%{opacity:0}92%{opacity:1}}"
 
 
 def width(s, size, w="400"):
@@ -83,36 +86,58 @@ def headwear(c, level):
     return ""
 
 
-def head(c, asleep=False, level=0):
-    """Front view, centred between the eyes."""
-    s = f'<g fill="none" {pen(c)}>'
-    # wisps that never lie flat
-    s += f'<path fill="{c["fur"]}" d="M-40-60C-46-68-52-72-59-74C-48-79-38-78-31-73C-33-81-38-87-45-91C-31-92-20-86-14-77C-14-87-17-95-23-101C-10-99-2-90 1-79C5-91 13-100 24-104C19-96 17-88 18-79C26-85 36-87 46-85C39-81 35-77 33-71C41-73 50-72 57-68C49-67 44-64 40-60z"/>'
-    # round fluffy head
-    s += (f'<path fill="{c["fur"]}" d="M0-76C-38-78-66-54-70-18C-72 4-74 20-80 33C-75 35-70 35-66 33C-67 43-70 51-75 57C-67 58-60 56-54 52C-53 61-55 68-58 74C-49 74-41 70-35 64C-32 72-31 78-32 84C-23 81-16 76-11 71C-8 77-4 82 0 86'
-          'C4 82 8 77 11 71C16 76 23 81 32 84C31 78 32 72 35 64C41 70 49 74 58 74C55 68 53 61 54 52C60 56 67 58 75 57C70 51 67 43 66 33C70 35 75 35 80 33C74 20 72 4 70-18C66-54 38-78 0-76z"/>')
-    # let the crown run into the head without a line between them
-    s += f'<path fill="{c["fur"]}" stroke="none" d="M-37-58C-28-74 28-74 37-58C32-84 18-84 0-82C-18-84-32-84-37-58z"/>'
-    # soft beige over the brows and temples, leaving a white blaze and muzzle
-    s += both(f'<path fill="{c["beige"]}" stroke="none" d="M-12-62C-36-68-60-48-66-20C-68-6-67 4-64 14C-58 8-54 18-48 9C-44 16-40 12-36 8C-32 6-26 4-18 0C-8-18-5-42-12-62z"/>')
-    s += both(f'<path stroke="{c["hair"]}" stroke-width="2.2" d="M-20-52C-28-48-35-42-39-34M-10-46C-14-40-17-34-19-27M-48-34C-52-28-54-22-55-15"/>')
-    # floppy cream ears with charcoal tips
-    s += both(f'<g transform="translate(-5 11) scale(.95 .9)"><path fill="{c["cream"]}" d="M-36-68C-62-76-84-54-92-22C-97 0-99 20-104 40C-98 41-94 40-90 37C-91 47-94 55-99 62C-90 62-83 57-78 50C-76 57-76 62-78 68C-68 60-62 48-61 34C-60 16-60 0-56-18C-52-38-45-54-36-68z"/>'
-              f'<path fill="{c["tip"]}" stroke="none" d="M-100 24C-96 20-94 24-92 28C-90 20-86 18-84 27C-81 19-76 18-74 27C-71 20-67 18-61.500 26C-61.500 46-67 59-77 66C-75 60-76 54-78 48.500C-83 55-89 60-96 60.500C-92 54-90 46-89 35C-94 38.500-98 39.500-102 39C-101 34-100.500 29-100 24z"/>'
-              f'<path stroke="{c["hair"]}" stroke-width="2.2" d="M-62-50C-74-36-80-18-83 6M-54-44C-64-26-68-8-70 14"/></g>')
+def fluff(cx, cy, rx, ry, n, depth, start=-90.0, end=90.0):
+    """Path pieces along an ellipse in degrees, broken into soft tufts that droop."""
+    size, d = (.75, 1.1, .6, 1.0, .85, .5, 1.15, .7), ""
+    at = lambda a: (cx + rx * math.cos(a), cy + ry * math.sin(a))
+    for i in range(n):
+        a, b = (math.radians(start + (end - start) * (i + k) / n) for k in (0, 1))
+        m, k = (a + b) / 2, depth * size[i % 8]
+        (x1, y1), (xm, ym), (x2, y2) = at(a), at(m), at(b)
+        tx, ty = x2 + math.cos(b) * k * .7, y2 + math.sin(b) * k * .7 + k * .6
+        d += f"Q{xm + math.cos(m) * k * .55:.1f} {ym + math.sin(m) * k * .55:.1f} {tx:.1f} {ty:.1f}Q{(x2 + tx) / 2 - math.cos(b) * 2:.1f} {(y2 + ty) / 2:.1f} {x2:.1f} {y2:.1f}"
+    return d
+
+
+def head(c, asleep=False, level=0, pant=None):
+    """Front view, centred between the eyes. pant: True tongue out, False smiling, None now and then."""
+    tip, hair = c["tip"], c["hair"]
+    s = (f'<defs><linearGradient id="ear" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="{c["cream"]}"/><stop offset=".62" stop-color="#a99a8a"/><stop offset=".95" stop-color="{tip}"/></linearGradient>'
+         f'<radialGradient id="eye"><stop offset=".2" stop-color="#c9b6a2"/><stop offset=".62" stop-color="{c["beige"]}"/><stop offset="1" stop-color="{c["beige"]}" stop-opacity="0"/></radialGradient></defs><g fill="none" {pen(c)}>')
+    # ears hang from the sides, half lost in the cheeks, cream fading to grey
+    s += both(f'<path fill="url(#ear)" d="M-56-54C-78-60-96-44-103-20C-108 0-109 20-113 38C-109 39-106 38-104 36C-105 45-107 52-111 58C-104 58-99 55-96 51C-96 59-97 65-100 71C-92 69-87 64-84 58C-82 64-81 68-82 73C-72 66-66 54-64 40L-50 0z"/><path stroke="{tip}" stroke-width="2" opacity=".55" d="M-88-34C-95-16-97 6-99 28M-94 12C-95 26-94 36-93 44M-85 22C-86 36-85 44-83 52"/>')
+    # one big round ball of fluff, a little wispy on top
+    ball = fluff(0, 3, 82, 73, 15, 10)
+    s += both(f'<path fill="{c["fur"]}" d="M0-70{ball}L0 76z"/>') + f'<path fill="{c["fur"]}" stroke="none" d="M-5-68H5V76L0 82L-5 76z"/>'
+    s += f'<path fill="{c["fur"]}" d="M-36-61C-38-67-43-72-49-74C-38-77-28-75-22-70C-23-76-27-81-32-84C-20-85-11-80-6-73C-5-80 0-88 8-92C6-85 8-78 11-72C16-78 24-81 32-80C27-76 25-72 27-67C34-71 41-71 47-69C41-67 38-64 36-60"/><path fill="{c["fur"]}" stroke="none" d="M-41-59C-28-75 26-75 41-58V-46H-41z"/>'
+    # beige smudges round the eyes and down the cheeks
+    s += both('<g fill="url(#eye)" stroke="none"><ellipse cx="-35" cy="-3" rx="35" ry="38"/><ellipse cx="-58" cy="26" rx="21" ry="32" opacity=".8"/></g>')
+    # the lie of the coat: up and out from the nose, down the cheeks
+    s += both(f'<path stroke="{hair}" stroke-width="2" d="M-9-28C-11-38-15-47-21-54M-19-26C-24-35-31-42-39-47M-31-24C-38-30-46-34-55-35M-3-34C-4-42-5-48-8-55M-53-12C-59-10-65-5-69 2M-57 4C-63 10-67 17-69 25M-55 22C-59 30-61 37-61 45M-45 38C-47 45-47 51-45 57M-30 52C-31 58-30 62-28 66"/>')
+    # wide-set dark eyes
     if asleep:
-        s += both('<path stroke-width="3.800" d="M-44 0C-38 8-25 8-19 1"/>')
+        s += both('<path stroke-width="4" d="M-46-1C-41 8-28 8-22 1"/>')
     else:
-        s += both(f'<g transform="translate(-31-2)"><g class="bl"><circle r="13.500" fill="#1c1513" stroke="none"/><path d="M-8.500 6.500A11 11 0 0 0 8.500 6.500" stroke="#5b3d30" stroke-width="2.600"/></g></g>')
-        s += '<g fill="#fff" stroke="none" class="bl"><circle cx="-27" cy="-7" r="4.600"/><circle cx="35" cy="-7" r="4.600"/><circle cx="-36" cy="3" r="2"/><circle cx="26" cy="3" r="2"/></g>'
-    # underbite: dark lip, two small lower teeth and, when awake, the tongue
-    if asleep:
-        s += f'<path fill="{c["o"]}" stroke-width="2.600" d="M-15 41C-7 45 7 45 15 41C12 51 6 54 0 54C-6 54-12 51-15 41z"/><path fill="#fff" stroke="none" d="M-9 50L-7 43.500L-3.500 52zM9 50L7 43.500L3.500 52z"/>'
+        s += both(f'<g transform="translate(-34-2)"><g class="bl"><circle r="14.500" fill="#17100e" stroke="#4a3830" stroke-width="2"/><path d="M-8 7A11 11 0 0 0 8 7" stroke="#6b4a3a" stroke-width="2.400"/></g></g>')
+        s += '<g fill="#fff" stroke="none" class="bl"><circle cx="-29" cy="-7.500" r="4.600"/><circle cx="39" cy="-7.500" r="4.600"/><circle cx="-40" cy="2.500" r="2"/><circle cx="29" cy="2.500" r="2"/></g>'
+    # puffy white muzzle, no hard edge
+    s += both(f'<path fill="{c["fur"]}" stroke="none" d="M2-8C-8-12-15-6-19 4C-32 6-44 16-50 29C-46 29-43 29-41 28C-43 34-46 39-50 43C-43 44-37 42-33 39C-33 44-35 48-37 52C-29 51-22 47-17 42L2 44z"/>'
+              f'<path stroke="{hair}" stroke-width="2.400" d="M-42 17C-46 21-48 25-50 29C-46 29-43 29-41 28C-43 34-46 39-50 43C-43 44-37 42-33 39C-33 44-35 48-37 52C-29 51-23 48-18 43M-20 22C-26 25-31 29-34 34M-17 30C-20 33-23 36-25 40M-5-3C-7-9-10-13-14-16"/>')
+    # his signature: a closed underbite, bottom teeth resting on a dark lip
+    smile = (f'<path fill="{c["o"]}" stroke-width="2.600" d="M-21 42C-12 46 12 46 21 42C22 51 14 58 0 58C-14 58-22 51-21 42z"/>'
+             '<path fill="#fff" stroke="none" d="M-16 45C-8 47.500 8 47.500 16 45Q15.500 49.500 12.500 49.500T8 50Q7 52 4.500 51.500T0 51Q-2 52.500-4.500 51.500T-8 50Q-10 50.500-12.500 49.500T-16 45z"/>')
+    # and the open one, tongue out
+    laugh = (f'<path fill="{c["o"]}" stroke-width="2.600" d="M-27 37C-12 44 12 44 27 37C25 55 15 68 0 68C-15 68-25 55-27 37z"/><path fill="#fff" stroke="none" d="M-22 43L-17.500 43.500L-17 51zM22 43L17.500 43.500L17 51z"/>'
+             '<path fill="#ee8d9c" stroke-width="2.400" d="M-12 46C-16 60-17 72-13 78C-7 83 7 83 13 78C17 72 16 60 12 46C5 43-5 43-12 46z"/><path stroke="#c9647a" stroke-width="2.200" d="M0 47V67"/>')
+    if asleep or pant is False:
+        s += smile
+    elif pant:
+        s += laugh
     else:
-        s += f'<path fill="{c["o"]}" stroke-width="3" d="M-21 36C-9 42 9 42 21 36C21 52 12 60 0 60C-12 60-21 52-21 36z"/><path fill="#f08a98" stroke-width="2.600" d="M-12 45C-13 62-9 74 0 74C9 74 13 62 12 45C5 42-5 42-12 45z"/><path stroke="#cf6377" stroke-width="2.400" d="M0 47V62"/><path fill="#fff" stroke="none" d="M-18.500 51L-16 43L-13 54zM18.500 51L16 43L13 54z"/>'
-    # short, fluffy muzzle fanning out from the nose
-    s += both(f'<path fill="{c["fur"]}" stroke="none" d="M0 4C-10-6-24-2-34 12C-44 20-50 30-54 42C-46 42-40 40-35 37C-35 43-37 48-40 53C-30 52-22 47-17 42C-10 43-3 41 0 36z"/><path stroke-width="2.600" d="M0 33C-3 40-10 43-17 42C-22 47-30 52-40 53C-37 48-35 43-35 37C-40 40-46 42-54 42C-51 33-47 26-42 20"/><path stroke="{c["hair"]}" stroke-width="2" d="M-19 26C-24 31-29 34-35 36M-14 32C-17 36-20 39-24 41M-6-6C-8-12-12-17-17-20M-2-8C-3-16-5-22-9-27"/>')
-    s += f'<path d="M0 26V35"/><path fill="#1c1513" d="M-16 11C-13 2 13 2 16 11C18 21 8 28 0 28C-8 28-18 21-16 11z"/><path stroke="#8b7f7b" stroke-width="3" d="M-7 9C-3 7 1 7 5 8.500"/><path stroke="#4b3f3c" stroke-width="2.600" d="M-8 18C-7 21-5 22-3 21M8 18C7 21 5 22 3 21"/>'
+        s += f'<g class="grin">{smile}</g><g class="pant" opacity="0">{laugh}</g>'
+    # upper lip and big button nose
+    s += both(f'<path fill="{c["fur"]}" stroke="none" d="M1 26C-8 26-20 28-26 36C-20 42-8 45 1 40z"/><path stroke-width="2.600" d="M0 36C-4 43-17 45-26 38"/>')
+    s += '<path d="M0 30V37"/><path fill="#17100e" d="M-17 14C-15 4 15 4 17 14C19 24 9 32 0 32C-9 32-19 24-17 14z"/><path stroke="#857974" stroke-width="3" d="M-8 11.500C-3 9.500 2 9.500 6 11"/><path stroke="#4b3f3c" stroke-width="2.600" d="M-9 21C-8 25-5 26-3 24.500M9 21C8 25 5 26 3 24.500"/>'
     return s + headwear(c, level) + "</g>"
 
 
@@ -125,13 +150,15 @@ def tail(c, cls="tail"):
 def seated(c, level=0):
     """Front view, sitting. Face at (0,0), floor at y=226."""
     s = f'<g fill="none" {pen(c)}><g transform="translate(74 172) scale(1.1)">{tail(c)}</g>'
-    # haunches and back paws
-    s += both(f'<path fill="{c["fur"]}" d="M-46 128C-78 136-98 164-98 192C-102 196-105 199-109 201C-105 205-100 206-96 206C-98 216-92 226-80 226H-34V140z"/><path fill="{c["fur"]}" d="M-60 226H-98C-110 226-112 210-101 206C-92 200-72 200-62 208C-54 214-52 226-60 226z"/><path stroke-width="2.4" d="M-93 216v8M-82 215v9"/>')
-    # chest
-    s += f'<path fill="{c["fur"]}" d="M-46 50C-60 84-64 120-58 156C-54 176-46 190-36 196H36C46 190 54 176 58 156C64 120 60 84 46 50z"/>'
-    # front legs
-    s += both(f'<path fill="{c["fur"]}" d="M-50 132C-54 158-54 180-52 200C-56 203-58 205-61 206C-58 209-55 210-52 210C-54 220-48 227-38 227H-14C-4 227-1 217-6 210C-4 186-4 164-8 142"/><path stroke-width="2.4" d="M-37 217v8M-25 217v8"/>')
-    s += f'<path stroke="{c["hair"]}" stroke-width="2.4" d="M-30 116C-28 122-24 127-19 130M30 116C28 122 24 127 19 130M-10 128C-7 134-3 138 0 140C3 138 7 134 10 128M-40 160C-39 167-37 172-34 176M40 160C39 167 37 172 34 176M-78 166C-82 172-84 178-85 184M78 166C82 172 84 178 85 184"/>'
+    fur, hair = c["fur"], c["hair"]
+    # haunches, each with a furry back paw
+    s += both(f'<path fill="{fur}" d="M44 136{fluff(56, 176, 46, 40, 7, 10, -100, 42)}L86 222H30z"/>')
+    s += both(f'<path fill="{fur}" d="M-56 227H-92C-107 227-110 211-99 206C-90 200-70 200-60 208C-52 214-49 227-56 227z"/><path stroke-width="2.400" d="M-90 217v8M-79 216v9"/>')
+    # deep, fluffy chest
+    s += both(f'<path fill="{fur}" d="M0 60H40{fluff(4, 128, 62, 64, 9, 9, -50, 62)}L0 196z"/>') + f'<path fill="{fur}" stroke="none" d="M-34 60H34L28 200H-28z"/>'
+    # short front legs in fluffy trousers
+    s += both(f'<path fill="{fur}" d="M-8 146C-5 166-5 186-7 204C-1 209 1 227-12 227H-39C-52 227-55 212-46 206C-51 206-55 205-59 202C-55 200-53 197-52 194C-56 193-59 191-62 188C-57 185-54 180-54 174C-57 173-60 171-62 168C-56 164-52 156-50 146"/><path stroke-width="2.400" d="M-35 218v8M-23 218v8"/>')
+    s += both(f'<path stroke="{hair}" stroke-width="2.200" d="M-34 118C-33 125-29 130-24 133M-14 126C-13 133-8 138-2 140M-44 136C-44 142-42 147-39 150M-20 148C-19 154-16 158-12 160M-38 172C-38 179-36 184-33 188M-24 184C-23 190-21 193-18 196M-76 158C-81 165-84 172-85 180M-70 176C-74 182-76 187-76 193"/>')
     if level >= 2:
         cloth, trim = {2: (c["jade"], c["gold"]), 3: ("#34508a", c["gold"]), 4: ("#f0bf3f", c["red"])}[level]
         s += both(f'<path fill="{cloth}" d="M-52 58C-84 98-104 146-112 {186 if level == 2 else 204}C-86 {196 if level == 2 else 214}-56 {198 if level == 2 else 216}-28 {190 if level == 2 else 210}C-26 160-16 124 0 104V70z"/><path stroke="{trim}" stroke-width="6" d="M-107 {180 if level == 2 else 197}C-84 {189 if level == 2 else 206}-56 {191 if level == 2 else 208}-31 {184 if level == 2 else 203}C-29 160-18 128-2 110"/>')
@@ -144,22 +171,25 @@ def seated(c, level=0):
 
 
 def leg(c, x, y):
-    """One chunky leg in side view, foot on y=170."""
-    return f'<path fill="{c["fur"]}" d="M{x} {y}C{x - 2} 140 {x - 1} 150 {x} 156C{x - 3} 158 {x - 5} 160 {x - 7} 160C{x - 5} 163 {x - 3} 164 {x} 164C{x} 168 {x + 3} 171 {x + 8} 171H{x + 28}C{x + 37} 171 {x + 38} 160 {x + 31} 157C{x + 31} 148 {x + 32} 140 {x + 33} {y}"/><path fill="none" stroke-width="2.200" d="M{x + 14} 164v5M{x + 23} 164v5"/>'
+    """One fluffy leg in side view, foot on y=171."""
+    return f'<path fill="{c["fur"]}" d="M{x - 2} {y}C{x - 3} 138 {x - 4} 143 {x - 7} 147C{x - 4} 148 {x - 2} 149 {x} 149C{x - 1} 153 {x - 3} 156 {x - 6} 158C{x - 3} 160 {x - 1} 160 {x + 1} 160C{x - 4} 165 {x - 1} 171 {x + 6} 171H{x + 28}C{x + 38} 171 {x + 39} 161 {x + 33} 158C{x + 36} 157 {x + 38} 155 {x + 39} 152C{x + 36} 151 {x + 35} 148 {x + 35} 145V{y}"/><path fill="none" stroke-width="2.200" d="M{x + 12} 164v5M{x + 21} 164v5"/>'
 
 
 def coat(c, top, legs=True):
     """Side view of the short, fluffy body; lying down when legs is False."""
-    floor = 150 if legs else 164
-    s = leg(c, 168, 128) + leg(c, 242, 128) if legs else ""
-    s += (f'<path fill="{c["fur"]}" d="M130 {top + 14}C160 {top - 4} 250 {top - 8} 284 {top + 4}C306 {top + 14} 316 {top + 34} 314 {floor - 18}C318 {floor - 14} 321 {floor - 12} 325 {floor - 11}C320 {floor - 7} 315 {floor - 5} 310 {floor - 5}'
-          f'C300 {floor + 2} 286 {floor + 2} 278 {floor - 3}C270 {floor + 3} 256 {floor + 3} 249 {floor - 3}C240 {floor + 3} 226 {floor + 3} 219 {floor - 3}C210 {floor + 3} 196 {floor + 3} 189 {floor - 3}C178 {floor + 2} 150 {floor + 2} 128 {floor - 6}z"/>'
-          f'<path fill="{c["cream"]}" stroke="none" d="M182 {top + 1}C222 {top - 5} 262 {top - 5} 284 {top + 5.5}C296 {top + 12} 303 {top + 20} 306 {top + 28}C296 {top + 24} 290 {top + 30} 282 {top + 26}C272 {top + 32} 262 {top + 24} 252 {top + 28}C240 {top + 30} 230 {top + 22} 220 {top + 24}C204 {top + 22} 190 {top + 14} 182 {top + 1}z"/>'
-          f'<path fill="none" stroke="{c["hair"]}" stroke-width="2.300" d="M206 {top + 38}q5 7 12 9M250 {top + 40}q5 7 12 9M284 {top + 40}q3 7 9 9M176 {top + 32}q5 7 12 9"/>')
+    floor, x, belly = 150 if legs else 164, 304.0, ""
+    s = leg(c, 172, 128) + leg(c, 238, 128) if legs else ""
+    for i in range(11):  # ragged belly line, right to left
+        k = (5, 3, 6.5, 4, 6)[i % 5]
+        belly += f"Q{x - 4:.0f} {floor + k * .3:.0f} {x - 12:.0f} {floor + k - 4}Q{x - 11:.0f} {floor - 5} {x - 16:.0f} {floor - 6}"
+        x -= 16
+    s += (f'<path fill="{c["fur"]}" d="M130 {top + 14}C160 {top - 6} 246 {top - 10} 284 {top + 4}C292 {top + 7} 298 {top + 11} 305 {top + 11}C304 {top + 14} 304 {top + 16} 303 {top + 18}C309 {top + 23} 314 {top + 25} 321 {top + 25}C318 {top + 29} 316 {top + 32} 314 {top + 35}C316 {top + 41} 320 {top + 44} 324 {top + 46}C318 {top + 50} 312 {floor - 8} 304 {floor - 6}{belly}z"/>'
+          f'<path fill="{c["cream"]}" stroke="none" opacity=".85" d="M190 {top - 1}C224 {top - 5.5} 262 {top - 4} 283 {top + 5.5}C292 {top + 10} 298 {top + 18} 300 {top + 26}Q290 {top + 22} 284 {top + 30}Q280 {top + 22} 270 {top + 32}Q266 {top + 22} 254 {top + 30}Q250 {top + 20} 238 {top + 28}Q234 {top + 17} 222 {top + 22}Q208 {top + 16} 190 {top - 1}z"/>'
+          f'<path fill="none" stroke="{c["hair"]}" stroke-width="2.200" d="M196 {top + 30}q4 8 12 10M224 {top + 40}q4 7 11 9M256 {top + 42}q4 7 11 8M286 {top + 38}q3 7 9 9M178 {top + 44}q4 6 10 8M210 {top + 8}q8 1 14 6M246 {top + 7}q8 2 13 7"/>')
     if legs:
-        return s + leg(c, 134, 132) + leg(c, 272, 132)
+        return s + leg(c, 134, 130) + leg(c, 270, 130)
     # stretched out: front paws forward, a back paw behind
-    return s + f'<path fill="{c["fur"]}" d="M284 166C278 154 290 148 306 150C326 150 340 154 340 160C340 166 334 167 326 167z"/><path fill="{c["fur"]}" d="M58 166C46 165 46 149 60 148C90 144 130 142 160 148V163C140 168 90 166 58 166z"/><path fill="none" stroke-width="2.200" d="M64 157v7M75 157v7M322 156v8"/>'
+    return s + f'<path fill="{c["fur"]}" d="M284 166C278 154 290 148 306 150C326 150 340 154 340 160C340 166 334 167 326 167z"/><path fill="{c["fur"]}" d="M44 167C32 166 32 149 46 148C80 143 130 142 160 148V163C140 168 80 167 44 167z"/><path fill="none" stroke-width="2.200" d="M50 158v7M61 158v7M322 156v8"/>'
 
 
 def cloak(c, level, top):
@@ -177,12 +207,12 @@ def cloak(c, level, top):
 
 def playing(c, level=0):
     css = BLINK + (".tail{animation:ta .5s ease-in-out infinite alternate}@keyframes ta{from{transform:rotate(-6deg)}to{transform:rotate(12deg)}}"
-                   ".hd{transform-origin:112px 120px;animation:hd 1.1s ease-in-out infinite alternate}@keyframes hd{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}"
+                   ".hd{transform-origin:116px 120px;animation:hd 1.1s ease-in-out infinite alternate}@keyframes hd{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}"
                    ".ball{animation:ba .6s cubic-bezier(.2,.6,.4,1) infinite alternate}@keyframes ba{to{transform:translateY(-46px)}}")
-    s = f'<g {pen(c, 2.6)}><g transform="translate(290 100) scale(-.95 .95)">{tail(c)}</g>'
-    s += coat(c, 88) + cloak(c, level, 88) + f'</g><g class="hd"><g transform="translate(112 84) scale(.72)">{head(c, level=level)}</g></g>'
+    s = f'<g transform="translate(20 0) scale(.86 1)" {pen(c, 2.6)}><g transform="translate(288 100) scale(-1.05 .95)">{tail(c)}</g>'
+    s += coat(c, 88) + cloak(c, level, 88) + f'</g><g class="hd"><g transform="translate(118 88) scale(.72)">{head(c, level=level, pant=True)}</g></g>'
     # the brown and red rope toy
-    s += f'<g class="ball"><g transform="translate(19 158) rotate(-10) scale(.56)" {pen(c, 2.6)}><path fill="#d9dbe4" d="M-32-5C-40-14-48-17-56-15C-53-11-53-9-59-7C-55-4-55-1-60 2C-54 4-53 7-55 12C-46 13-38 9-32 5zM32-5C40-14 48-17 56-15C53-11 53-9 59-7C55-4 55-1 60 2C54 4 53 7 55 12C46 13 38 9 32 5z"/><path fill="none" stroke="#9a9fb0" stroke-width="2" d="M-37-3L-51-8M-37 3L-50 5M37-3L51-8M37 3L50 5"/><ellipse cx="-30" rx="7" ry="9" fill="#d9dbe4"/><ellipse cx="30" rx="7" ry="9" fill="#d9dbe4"/><rect x="-25" y="-15" width="50" height="30" rx="7" fill="#b97a3d"/><path fill="none" stroke="{c["red"]}" stroke-width="5" d="M-20-12V12M20-12V12"/></g></g>'
+    s += f'<g class="ball"><g transform="translate(24 153) rotate(-8) scale(.5)" {pen(c, 2.6)}>{both(f'<path fill="#dfe0e8" d="M-40-4C-48-20-62-28-78-26C-75-22-76-20-80-19C-77-16-78-13-83-11C-79-9-79-6-83-2C-78-2-77 1-79 5C-66 8-50 8-40 4z"/><path fill="none" stroke="#a3a7b7" stroke-width="2" d="M-46-6C-54-14-62-18-71-19M-47-2C-57-7-65-9-74-9M-47 2C-56 0-64 0-72 1"/><path fill="#eceef3" d="M-31-11C-42-14-49-6-45 1C-49 8-41 15-31 11z"/><path fill="none" stroke-width="2" d="M-45 1C-40-1-36-1-32 1"/>')}<path fill="#c08646" d="M-31-20C-14-17 14-17 31-20C34-8 34 8 31 20C14 17-14 17-31 20C-34 8-34-8-31-20z"/><path fill="none" stroke="{c["red"]}" stroke-width="6" d="M-27-17C-29-6-29 6-27 17M27-17C29-6 29 6 27 17"/></g></g>'
     return css, s
 
 
@@ -190,7 +220,7 @@ def sleeping(c, level=0):
     css = (".br{transform-origin:220px 170px;animation:br 3.4s ease-in-out infinite alternate}@keyframes br{to{transform:scaleY(1.04)}}"
            ".z{animation:z 5s linear infinite;opacity:0}@keyframes z{0%{transform:translate(0,14px);opacity:0}25%,60%{opacity:1}100%{transform:translate(12px,-22px);opacity:0}}")
     s = f'<g {pen(c, 2.6)}><g class="br"><g transform="translate(292 122) scale(-.8 .8) rotate(-24)">{tail(c, "")}</g><g transform="translate(0 6)">{coat(c, 100, False)}{cloak(c, level, 100)}</g></g></g>'
-    s += f'<g transform="translate(112 100) rotate(-4) scale(.68)">{head(c, True, level)}</g>'
+    s += f'<g transform="translate(112 102) rotate(-4) scale(.68)">{head(c, True, level)}</g>'
     for i, (x, y, z) in enumerate(((186, 60, 20), (206, 40, 26), (232, 20, 32))):
         s += f'<g class="z" style="animation-delay:{i * .7 - 3:.1f}s">{text(x, y, "z", z, c["acc"], "serif")}</g>'
     return css, s
