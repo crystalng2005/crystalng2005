@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peanut’s Palace · Crystal Ng</title>
+<meta name="description" content="An interactive palace, home of Crystal Ng’s royal shih tzu. Stroke Peanut, throw his toy and dress him up.">
+<meta name="theme-color" content="#c0392b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Crect width='60' height='60' rx='8' fill='%23c0392b'/%3E%3Cg fill='%23fffaf0'%3E%3Cpath d='M30 29C38 29 44 38 42 44C40 49 34 46 30 46C26 46 20 49 18 44C16 38 22 29 30 29z'/%3E%3Ccircle cx='17' cy='28' r='4.500'/%3E%3Ccircle cx='25' cy='19' r='4.500'/%3E%3Ccircle cx='35' cy='19' r='4.500'/%3E%3Ccircle cx='43' cy='28' r='4.500'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d2a4a}
+body{color:#2a1d1a;user-select:none;-webkit-user-select:none;transition:background .8s}
+body.night{color:#fff6e4}
+svg{display:block}
+#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#world image{transition:opacity .8s}
+header{position:fixed;top:max(18px,env(safe-area-inset-top));left:max(20px,env(safe-area-inset-left));pointer-events:none;transition:color .8s}
+header .title svg{height:clamp(44px,7vw,74px)}
+header .hint svg{height:clamp(21px,2.6vw,27px);max-width:calc(100vw - 40px)}
+h1,p{margin:0}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:4px}
+nav a{color:inherit;pointer-events:auto;padding:6px 0 3px;border-bottom:2px solid #e2ad3b}
+nav svg{height:22px}
+nav a:hover{border-color:#c0392b}
+a:focus-visible,button:focus-visible{outline:3px solid #4f9d86;outline-offset:3px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#8f2419;padding:0 10px max(10px,env(safe-area-inset-bottom));border-top:3px solid #2a1d1a}
+.trim{margin:0 -10px;width:calc(100% + 20px)}
+.keys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding-top:9px}
+button{padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+button svg{height:52px;width:auto}
+button:hover{transform:translateY(-3px)}
+button:active{transform:translateY(1px)}
+button[disabled]{opacity:.55;cursor:default;transform:none}
+#gate{position:fixed;inset:0;perspective:1600px;color:#2a1d1a;z-index:3}
+.leaf{position:absolute;top:0;bottom:0;width:50.1%;transition:transform 1.9s cubic-bezier(.6,0,.2,1)}
+.leaf svg{width:100%;height:100%}
+.left{left:0;transform-origin:0 50%}
+.right{right:0;transform-origin:100% 50%}
+.right svg{transform:scaleX(-1)}
+#gate.open .left{transform:rotateY(-104deg)}
+#gate.open .right{transform:rotateY(104deg)}
+#gate.open{pointer-events:none}
+#gate.gone{visibility:hidden}
+#board{position:absolute;left:50%;top:9%;transform:translateX(-50%);width:min(460px,88vw);padding:26px 26px 22px;background:#fff6e4;border:4px solid #2a1d1a;border-radius:8px;box-shadow:inset 0 0 0 7px #fff6e4,inset 0 0 0 9.500px #e2ad3b;display:grid;gap:8px;justify-items:center;transition:opacity .3s}
+#board svg{max-width:100%}
+#board button svg{height:60px}
+#gate.open #board{opacity:0}
+#sit,#toy{cursor:grab}
+#toy:active{cursor:grabbing}
+#sit{outline:none}
+#sit:focus-visible #focus{opacity:1}
+.r0,.r1,.r2,.r3,.say,#bliss,#run,#held{display:none}
+[data-robe="0"] .r0,[data-robe="1"] .r1,[data-robe="2"] .r2,[data-robe="3"] .r3,.say.on,#run.on,.holding #held,.happy #bliss{display:inline}
+.happy #awake,#sit.off{display:none}
+{{CSS}}
+.tail{animation:ta 1.6s ease-in-out infinite alternate}
+.happy .tail,#run .tail{animation-duration:.22s}
+@keyframes ta{from{transform:rotate(-6deg)}to{transform:rotate(11deg)}}
+#run .gallop{animation:ga .19s ease-in-out infinite alternate}
+@keyframes ga{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-17px) rotate(4deg)}}
+.gallop{transform-origin:170px 160px}
+#live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){.tail,.gallop,.bl,.pant,.grin{animation:none!important}.leaf{transition:none}#world image,body,header{transition:none}}
+@media (max-width:600px){.keys{gap:6px}button svg{height:47px}}
+@media (max-height:480px){#board{top:3%;padding:16px;gap:4px}header .hint{display:none}button svg,#board button svg{height:42px}}
+</style>
+</head>
+<body data-robe="0">
+<svg id="world" aria-label="A palace courtyard with Peanut the shih tzu on the steps">
+<defs>{{HATS}}</defs>
+<image id="skyA" y="-1500" width="1200" height="2700"/><image id="skyB" y="-1500" width="1200" height="2700" opacity="0"/>
+<g id="sit" role="button" tabindex="0" aria-label="Stroke Peanut" transform="translate(850 366) scale(.83)">
+<rect x="-120" y="-120" width="250" height="350" fill="none" pointer-events="all"/>
+<rect id="focus" x="-126" y="-126" width="262" height="362" rx="12" fill="none" stroke="#4f9d86" stroke-width="4" opacity="0"/>
+{{SITTING}}
+<g id="face"><g id="awake">{{AWAKE}}</g><g id="bliss">{{BLISS}}</g>{{HAT}}</g>
+</g>
+<g id="run"><g class="gallop">{{RUNNING}}<g id="held" transform="translate(118 131) scale(.55)">{{TOY}}</g></g></g>
+<g id="toy"><rect x="-90" y="-40" width="180" height="80" fill="none" pointer-events="all"/>{{TOY}}</g>
+<g id="hearts" pointer-events="none"></g>
+<g id="bubbles" transform="translate(850 262)" pointer-events="none">{{BUBBLES}}</g>
+</svg>
+<header>
+<h1 class="title">{{TITLE}}</h1>
+<p class="hint">{{HINT1}}</p>
+<nav><a href="https://github.com/crystalng2005">{{GITHUB}}</a><a href="https://www.linkedin.com/in/crystalng2005/">{{LINKEDIN}}</a><a href="{{FEED}}">{{TREAT}}</a></nav>
+</header>
+<div id="bar">{{TRIM}}<div class="keys">{{CONTROLS}}</div></div>
+<div id="gate"><div class="leaf left">{{LEAF}}</div><div class="leaf right">{{LEAF}}</div>
+<div id="board">{{BOARD1}}{{BOARD2}}{{OPEN}}</div></div>
+<div id="live" aria-live="polite"></div>
+<script>
+const $ = id => document.getElementById(id);
+const world = $("world"), sit = $("sit"), run = $("run"), toy = $("toy"), face = $("face"), gate = $("gate"), body = document.body;
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const tell = s => { $("live").textContent = s; };
+
+/* fit the courtyard to any screen: Peanut in view, cushion just above the control bar */
+let view = { x: 0, y: 0, w: 1200, h: 700, k: 1 };
+function fit() {
+  const W = innerWidth, H = innerHeight, room = H - $("bar").offsetHeight;
+  const k = Math.max(W / 1200, Math.min(room / 720, W / 470)), w = W / k;
+  view = { k, w, h: H / k, x: clamp(850 - w / 2, 0, 1200 - w), y: 612 - room / k };
+  world.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
+}
+const at = e => ({ x: view.x + e.clientX / view.k, y: view.y + e.clientY / view.k });
+addEventListener("resize", fit);
+
+/* time and season, starting from Warwick right now */
+const PARTS = ["dawn", "day", "dusk", "night"], SEASONS = ["winter", "spring", "summer", "autumn"], SKIES = {{SKIES}};
+const now = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", month: "numeric", hourCycle: "h23" }).formatToParts(new Date()).map(p => [p.type, +p.value]));
+let part = now.hour >= 5 && now.hour < 9 ? 0 : now.hour >= 9 && now.hour < 17 ? 1 : now.hour >= 17 && now.hour < 20 ? 2 : 3;
+let season = Math.floor(now.month % 12 / 3), front = $("skyA"), back = $("skyB"), wanted = 0;
+function paint() {
+  const mine = ++wanted, url = `scenes/${PARTS[part]}-${SEASONS[season]}.svg`, load = new Image();
+  load.onload = () => {
+    if (mine !== wanted) return;
+    back.setAttribute("href", url);
+    world.insertBefore(back, front.nextSibling);
+    back.style.opacity = 0; back.getBoundingClientRect(); back.style.opacity = 1;
+    [front, back] = [back, front];
+  };
+  load.src = url;
+  body.classList.toggle("night", part === 3);
+  body.style.background = SKIES[PARTS[part]];
+  $("time").setAttribute("aria-label", `Time: ${PARTS[part]}. Change`);
+  $("season").setAttribute("aria-label", `Season: ${SEASONS[season]}. Change`);
+}
+$("time").onclick = () => { part = (part + 1) % 4; paint(); tell(`It is now ${PARTS[part]}.`); };
+$("season").onclick = () => { season = (season + 1) % 4; paint(); tell(`It is now ${SEASONS[season]}.`); };
+
+/* what he says */
+let hush;
+function say(key) {
+  document.querySelectorAll(".say.on").forEach(b => b.classList.remove("on"));
+  const b = $("say-" + key);
+  b.classList.add("on");
+  tell(b.dataset.words);
+  clearTimeout(hush);
+  hush = setTimeout(() => b.classList.remove("on"), 1700);
+}
+const WORDS = { woof: "Woof!", more: "More, please!", love: "Peanut loves that!", fetch: "Fetch!", good: "Good boy, Peanut!", regal: "Very regal!", hat: "How do I look?" };
+for (const k in WORDS) $("say-" + k).dataset.words = WORDS[k];
+
+/* dressing up */
+const HATS = {{HATNAMES}}, ROBES = {{ROBENAMES}};
+let hat = 0, robe = 0;
+$("hat").onclick = () => {
+  hat = (hat + 1) % HATS.length;
+  document.querySelectorAll("use.hat").forEach(u => u.setAttribute("href", "#hat" + hat));
+  say("hat"); tell(`Peanut is wearing his ${HATS[hat]}.`);
+};
+$("robe").onclick = () => {
+  robe = (robe + 1) % ROBES.length;
+  body.dataset.robe = robe;
+  if (robe) say("regal");
+  tell(`Peanut is wearing ${robe ? "his " : ""}${ROBES[robe]}.`);
+};
+
+/* stroking */
+let calmDown, strokes = 0, far = 0, last = null;
+function heart(x, y) {
+  const h = document.createElementNS("http://www.w3.org/2000/svg", "path"), s = .7 + Math.random() * .7, dx = Math.random() * 60 - 30;
+  h.setAttribute("d", "M0 8C-14-2-12-14-5-14C-2-14 0-11 0-9C0-11 2-14 5-14C12-14 14-2 0 8z");
+  h.setAttribute("fill", "#e0566a"); h.setAttribute("stroke", "#2a1d1a"); h.setAttribute("stroke-width", "1.800");
+  $("hearts").append(h);
+  h.animate([{ transform: `translate(${x}px,${y}px) scale(${s * .4})`, opacity: 1 }, { transform: `translate(${x + dx * .6}px,${y - 50}px) scale(${s * 1.3})`, opacity: 1, offset: .5 }, { transform: `translate(${x + dx}px,${y - 110}px) scale(${s})`, opacity: 0 }], { duration: 1300, easing: "ease-out" }).onfinish = () => h.remove();
+}
+function stroke(x, y) {
+  if (busy) return;
+  sit.classList.add("happy");
+  heart(x, y);
+  if (strokes++ % 7 === 0) say(["woof", "love", "more"][Math.floor(strokes / 7) % 3]);
+  clearTimeout(calmDown);
+  calmDown = setTimeout(() => sit.classList.remove("happy"), 1100);
+}
+sit.addEventListener("pointerdown", e => { const p = at(e); stroke(p.x, p.y); });
+sit.addEventListener("pointermove", e => {
+  const p = at(e);
+  if (last) far += Math.hypot(p.x - last.x, p.y - last.y);
+  last = p;
+  if (far > 34) { far = 0; stroke(p.x, p.y); }
+});
+sit.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stroke(850, 330); } });
+
+/* he watches the pointer, or his toy while it flies */
+let look = { x: 0, y: 0 }, gaze = { x: 0, y: 0 };
+const watch = p => { look = { x: clamp((p.x - 850) / 320, -1, 1), y: clamp((p.y - 370) / 260, -1, 1) }; };
+addEventListener("pointermove", e => watch(at(e)));
+
+/* the toy */
+const HOME = { x: 728, y: 590 }, GROUND = 596;
+let pos = { ...HOME }, spin = -8, busy = false, drag = null;
+const put = () => toy.setAttribute("transform", `translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(${spin.toFixed(1)}) scale(.62)`);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function tween(ms, step) {
+  return new Promise(done => {
+    const t0 = performance.now();
+    (function f(t) { const u = clamp((t - t0) / ms, 0, 1); step(u); u < 1 ? requestAnimationFrame(f) : done(); })(t0);
+  });
+}
+async function gallop(from, to, left) {
+  const dir = left ? 1 : -1;
+  await tween(clamp(Math.abs(to.x - from.x) * 3.1, 320, 1500), u => {
+    const x = from.x + (to.x - from.x) * u, y = from.y + (to.y - from.y) * u;
+    run.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${dir * 1.15} 1.15) translate(-170 -171)`);
+  });
+}
+async function fetchToy(target) {
+  if (busy) return;
+  busy = true; $("throw").disabled = true;
+  sit.classList.remove("happy");
+  say("fetch");
+  const a = { ...pos }, turn = spin, x = clamp(target, view.x + 75, view.x + view.w - 75), high = clamp(Math.abs(x - a.x) * .45, 90, 230);
+  await tween(780, u => { pos = { x: a.x + (x - a.x) * u, y: a.y + (GROUND - a.y) * u - 4 * high * u * (1 - u) }; spin = turn + 540 * u; put(); watch(pos); });
+  await tween(300, u => { pos.y = GROUND - 4 * 24 * u * (1 - u); spin = turn + 540 + (352 - (turn + 540) % 360) * u; put(); });
+  const left = x < 850, seat = { x: 850, y: 560 }, spot = { x: x + (left ? 62 : -62), y: 604 };
+  sit.classList.add("off"); run.classList.add("on");
+  await gallop(seat, spot, left);
+  toy.style.display = "none"; run.classList.add("holding");
+  await wait(160);
+  await gallop(spot, seat, !left);
+  run.classList.remove("on", "holding"); sit.classList.remove("off");
+  pos = { ...HOME }; spin = -8; put(); toy.style.display = "";
+  sit.classList.add("happy"); say("good");
+  for (let i = 0; i < 4; i++) setTimeout(() => heart(800 + 100 * Math.random(), 310), i * 130);
+  clearTimeout(calmDown);
+  calmDown = setTimeout(() => sit.classList.remove("happy"), 1500);
+  look = { x: 0, y: 0 };
+  busy = false; $("throw").disabled = false;
+}
+$("throw").onclick = () => {
+  const lo = view.x + 80, hi = view.x + view.w - 80, leftSide = Math.random() < .65 || hi < 1000;
+  fetchToy(leftSide ? lo + Math.random() * Math.max(20, 640 - lo) : 1000 + Math.random() * (hi - 1000));
+};
+toy.addEventListener("pointerdown", e => {
+  if (busy) return;
+  e.preventDefault(); toy.setPointerCapture(e.pointerId);
+  drag = { trail: [{ ...at(e), t: performance.now() }], from: at(e) };
+});
+toy.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const p = at(e);
+  drag.trail.push({ ...p, t: performance.now() });
+  if (drag.trail.length > 6) drag.trail.shift();
+  pos = { x: p.x, y: Math.min(p.y, GROUND) }; put();
+});
+function letGo() {
+  if (!drag) return;
+  const a = drag.trail[0], b = drag.trail[drag.trail.length - 1], moved = Math.hypot(pos.x - drag.from.x, pos.y - drag.from.y);
+  const speed = (b.x - a.x) / Math.max(16, b.t - a.t);
+  drag = null;
+  if (moved < 12) { pos = { ...HOME }; put(); $("throw").onclick(); return; }
+  fetchToy(pos.x + clamp(speed * 380, -700, 700));
+}
+toy.addEventListener("pointerup", letGo);
+toy.addEventListener("pointercancel", letGo);
+
+/* gates */
+function open(yes) {
+  clearTimeout(open.t);
+  gate.classList.remove("gone");
+  gate.getBoundingClientRect();
+  gate.classList.toggle("open", yes);
+  $("board").inert = yes;
+  document.querySelector("header").inert = $("bar").inert = !yes;
+  world.toggleAttribute("inert", !yes);
+  if (yes) { open.t = setTimeout(() => { gate.classList.add("gone"); say("woof"); }, calm ? 50 : 1900); sit.focus({ preventScroll: true }); sit.blur(); }
+  else $("open").focus();
+}
+$("open").onclick = () => open(true);
+$("close").setAttribute("aria-label", "Close the gates");
+$("close").onclick = () => open(false);
+gate.addEventListener("click", e => { if (!gate.classList.contains("open") && !e.target.closest("#board")) open(true); });
+
+fit(); paint(); put();
+document.querySelector("header").inert = $("bar").inert = true;
+world.toggleAttribute("inert", true);
+(function frame() {
+  gaze.x += (look.x - gaze.x) * .12; gaze.y += (look.y - gaze.y) * .12;
+  face.setAttribute("transform", `translate(${(gaze.x * 9).toFixed(2)} ${(gaze.y * 6).toFixed(2)}) rotate(${(gaze.x * 7).toFixed(2)} 0 60)`);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

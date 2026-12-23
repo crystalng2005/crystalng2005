@@ -1,0 +1,42 @@
+name: Feed Peanut
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  feed:
+    if: startsWith(github.event.issue.title, 'Feed Peanut')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Give him the treat
+        env:
+          LOGIN: ${{ github.event.issue.user.login }}
+          REPLY: ${{ runner.temp }}/reply.md
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # start again from the newest version if someone else fed him at the same moment
+          for try in 1 2 3 4 5 6; do
+            git fetch --quiet origin main
+            git reset --quiet --hard origin/main
+            python3 scripts/feed.py
+            git add assets data
+            git diff --cached --quiet && exit 0
+            git commit --quiet -m "Peanut had a treat"
+            git push --quiet origin HEAD:main && exit 0
+            sleep $((try * 2))
+          done
+          exit 1
+      - name: Say thank you
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/reply.md"
+          gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY"

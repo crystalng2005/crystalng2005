@@ -71,7 +71,9 @@ def bloom(x, y, k, petal, heart):
 
 
 def headwear(c, level):
-    """A tiny crown at every rank, until 30 days earns the imperial one."""
+    """A tiny crown at every rank, until 30 days earns the imperial one. None leaves him bareheaded."""
+    if level is None:
+        return ""
     if level == 4:
         return (f'<path fill="{c["gold"]}" d="M-50-48L-60-92L-36-76L-24-108L0-82L24-108L36-76L60-92L50-48C28-62-28-62-50-48z"/><path stroke="{c["red"]}" stroke-width="4" d="M-47-60C-26-73 26-73 47-60"/>'
                 + "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c["red"]}"/>' for x, y, r in ((-60, -95, 6), (-24, -111, 7), (24, -111, 7), (60, -95, 6)))
@@ -141,8 +143,8 @@ def tail(c, cls="tail"):
             f'<path fill="none" stroke="{c["hair"]}" stroke-width="2.4" d="M12 6C24-8 26-26 18-42M20 2C32-12 34-30 27-46M8-54C0-64-10-66-22-64"/></g>')
 
 
-def seated(c, level=0):
-    """Front view, sitting. Face at (0,0), floor at y=226."""
+def body(c, level=0):
+    """Front view, sitting, without the head. Face goes at (0,0), floor at y=226."""
     s = f'<g fill="none" {pen(c)}><g transform="translate(74 172) scale(1.1)">{tail(c)}</g>'
     fur, hair = c["fur"], c["hair"]
     # haunches, each with a furry back paw
@@ -161,7 +163,11 @@ def seated(c, level=0):
     if level >= 2:
         s += both(f'<path fill="{c["fur"]}" d="M-14 227H-40C-52 227-54 214-46 208C-38 202-18 202-10 208C-3 214-4 227-14 227z"/><path stroke-width="2.4" d="M-35 217v8M-23 217v8"/>')
     s += f'<path stroke="{c["red"]}" stroke-width="8" d="M-48 84C-22 106 22 106 48 84"/><circle cy="112" r="13" fill="{c["gold"]}"/><circle cy="112" r="5" fill="{c["jade"]}" stroke-width="2"/></g>'
-    return s + head(c, level=level)
+    return s
+
+
+def seated(c, level=0):
+    return body(c, level) + head(c, level=level)
 
 
 def leg(c, x, y):
@@ -199,15 +205,23 @@ def cloak(c, level, top):
     return s
 
 
+def side(c, robe, face):
+    """Walking to the left, feet at y=171."""
+    return (f'<g transform="translate(20 0) scale(.86 1)" {pen(c, 2.6)}><g transform="translate(288 100) scale(-1.05 .95)">{tail(c)}</g>{coat(c, 88)}{robe}</g>'
+            f'<g class="hd"><g transform="translate(118 88) scale(.72)">{face}</g></g>')
+
+
+def toy(c):
+    """His brown and red rope toy, centred on (0,0)."""
+    return f'<g {pen(c, 2.6)}>{both(f'<path fill="#dfe0e8" d="M-40-4C-48-20-62-28-78-26C-75-22-76-20-80-19C-77-16-78-13-83-11C-79-9-79-6-83-2C-78-2-77 1-79 5C-66 8-50 8-40 4z"/><path fill="none" stroke="#a3a7b7" stroke-width="2" d="M-46-6C-54-14-62-18-71-19M-47-2C-57-7-65-9-74-9M-47 2C-56 0-64 0-72 1"/><path fill="#eceef3" d="M-31-11C-42-14-49-6-45 1C-49 8-41 15-31 11z"/><path fill="none" stroke-width="2" d="M-45 1C-40-1-36-1-32 1"/>')}<path fill="#c08646" d="M-31-20C-14-17 14-17 31-20C34-8 34 8 31 20C14 17-14 17-31 20C-34 8-34-8-31-20z"/><path fill="none" stroke="{c["red"]}" stroke-width="6" d="M-27-17C-29-6-29 6-27 17M27-17C29-6 29 6 27 17"/></g>'
+
+
 def playing(c, level=0):
     css = BLINK + (".tail{animation:ta .5s ease-in-out infinite alternate}@keyframes ta{from{transform:rotate(-6deg)}to{transform:rotate(12deg)}}"
                    ".hd{transform-origin:116px 120px;animation:hd 1.1s ease-in-out infinite alternate}@keyframes hd{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}"
                    ".ball{animation:ba .6s cubic-bezier(.2,.6,.4,1) infinite alternate}@keyframes ba{to{transform:translateY(-46px)}}")
-    s = f'<g transform="translate(20 0) scale(.86 1)" {pen(c, 2.6)}><g transform="translate(288 100) scale(-1.05 .95)">{tail(c)}</g>'
-    s += coat(c, 88) + cloak(c, level, 88) + f'</g><g class="hd"><g transform="translate(118 88) scale(.72)">{head(c, level=level, pant=True)}</g></g>'
-    # the brown and red rope toy
-    s += f'<g class="ball"><g transform="translate(24 153) rotate(-8) scale(.5)" {pen(c, 2.6)}>{both(f'<path fill="#dfe0e8" d="M-40-4C-48-20-62-28-78-26C-75-22-76-20-80-19C-77-16-78-13-83-11C-79-9-79-6-83-2C-78-2-77 1-79 5C-66 8-50 8-40 4z"/><path fill="none" stroke="#a3a7b7" stroke-width="2" d="M-46-6C-54-14-62-18-71-19M-47-2C-57-7-65-9-74-9M-47 2C-56 0-64 0-72 1"/><path fill="#eceef3" d="M-31-11C-42-14-49-6-45 1C-49 8-41 15-31 11z"/><path fill="none" stroke-width="2" d="M-45 1C-40-1-36-1-32 1"/>')}<path fill="#c08646" d="M-31-20C-14-17 14-17 31-20C34-8 34 8 31 20C14 17-14 17-31 20C-34 8-34-8-31-20z"/><path fill="none" stroke="{c["red"]}" stroke-width="6" d="M-27-17C-29-6-29 6-27 17M27-17C29-6 29 6 27 17"/></g></g>'
-    return css, s
+    s = side(c, cloak(c, level, 88), head(c, level=level, pant=True))
+    return css, s + f'<g class="ball"><g transform="translate(24 153) rotate(-8) scale(.5)">{toy(c)}</g></g>'
 
 
 def sleeping(c, level=0):
