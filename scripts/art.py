@@ -16,6 +16,12 @@ T = {
     "light": dict(DOG, bg="#ffffff", ink="#2a1d1a", sub="#6a5a54", ring="#cdbfb4", acc="#b3301f", line="#c8922a", pl="#d9cdc2"),
     "dark": dict(DOG, bg="#0d1117", ink="#f6efe6", sub="#b5aaa1", ring="#51494a", acc="#f0705c", line="#dba945", pl="#574d4c"),
 }
+SKY = {  # sky, lower sky, far hills, sun or moon, cloud
+    "dawn": ("#f7d9c4", "#fbead9", "#dfae9f", "#f0935f", "#fff6ec"),
+    "day": ("#cfe5ea", "#e9f3f1", "#a9c9c4", "#f3c45a", "#ffffff"),
+    "dusk": ("#e9a57e", "#f6cf9f", "#b9736a", "#d9502f", "#fbe3c8"),
+    "night": ("#1d2a4a", "#2c3b61", "#16203a", "#f7ecc6", "#4a5a85"),
+}
 CALM = "@media (prefers-reduced-motion:reduce){*{animation-play-state:paused!important}}"
 BLINK = ".bl{animation:bl 5.5s linear infinite;animation-delay:-1s}@keyframes bl{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}"
 

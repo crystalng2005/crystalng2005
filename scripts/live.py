@@ -1,4 +1,6 @@
-"""Redraws the live parts of the README: the palace banner and the activity panel.
+"""Redraws the live parts of the README: palace banner, harbour, activity panel and closing wall.
+
+Wide pieces also have a "-phone" version, 600 units across, so the lettering stays readable.
 
 Palace: sky follows the time of day in Warwick, the tree follows the season, and
 extra lanterns come out for Lunar New Year and the Mid-Autumn Festival.
@@ -13,7 +15,8 @@ import random
 import urllib.request
 from zoneinfo import ZoneInfo
 
-from art import BLINK, DOG, ROOT, T, bloom, fret, pen, playing, seal, seated, sleeping, svg, text, width
+from art import BLINK, DOG, ROOT, SKY, T, bloom, fret, head, pen, playing, seal, seated, sleeping, svg, text, width
+from cards import vessel
 
 USER = "crystalng2005"
 DAYS = 30
@@ -21,12 +24,6 @@ RANKS = [(0, "Palace Puppy"), (3, "Garden Keeper"), (7, "Gate Guardian"), (14, "
 NEW_YEAR = {2027: (2, 6), 2028: (1, 26), 2029: (2, 13), 2030: (2, 3), 2031: (1, 23)}
 MID_AUTUMN = {2027: (9, 15), 2028: (10, 3), 2029: (9, 22), 2030: (9, 12)}
 
-SKY = {  # sky, lower sky, far hills, sun or moon, cloud
-    "dawn": ("#f7d9c4", "#fbead9", "#dfae9f", "#f0935f", "#fff6ec"),
-    "day": ("#cfe5ea", "#e9f3f1", "#a9c9c4", "#f3c45a", "#ffffff"),
-    "dusk": ("#e9a57e", "#f6cf9f", "#b9736a", "#d9502f", "#fbe3c8"),
-    "night": ("#1d2a4a", "#2c3b61", "#16203a", "#f7ecc6", "#4a5a85"),
-}
 HELLO = {"dawn": "Good morning", "day": "Hello", "dusk": "Good evening", "night": "Good evening"}
 
 
@@ -91,7 +88,7 @@ def branch(c, season):
     return s
 
 
-def drift(season):
+def drift(season, lo=560, hi=1190):
     """Petals, leaves or snow falling through the gate."""
     r = random.Random(9)
     fill = {"spring": ["#f4b6c2"], "summer": ["#7bb07a"], "autumn": ["#d9642f", "#e2a03b"], "winter": ["#ffffff"]}[season]
@@ -99,7 +96,7 @@ def drift(season):
     for i in range({"summer": 6, "winter": 36}.get(season, 16)):
         t = r.uniform(9, 16)
         shape = f'<circle r="{r.uniform(2, 4):.1f}"' if season == "winter" else '<path d="M0-7C6-3 6 3 0 7C-6 3-6-3 0-7z"'
-        s += f'<g transform="translate({r.randint(560, 1190)} 0)"><g class="fall" style="animation-duration:{t:.1f}s;animation-delay:-{r.uniform(0, t):.1f}s">{shape} fill="{r.choice(fill)}"/></g></g>'
+        s += f'<g transform="translate({r.randint(lo, hi)} 0)"><g class="fall" style="animation-duration:{t:.1f}s;animation-delay:-{r.uniform(0, t):.1f}s">{shape} fill="{r.choice(fill)}"/></g></g>'
     return s
 
 
@@ -136,15 +133,22 @@ def mist(y, cls, opacity):
     return f'<path class="{cls}" d="{d}" fill="#fff" opacity="{opacity}"/>'
 
 
-def door(c):
-    """Left leaf of the palace gate: nine rows of nine gold studs and a lion-dog knocker."""
-    s = f'<rect width="600" height="620" fill="{c["red"]}" stroke="{c["o"]}" stroke-width="6"/><rect x="18" y="18" width="564" height="584" fill="none" stroke="#8f2419" stroke-width="5"/>'
-    s += "".join(f'<circle cx="{62 + i * 58}" cy="{62 + j * 62}" r="13" fill="{c["gold"]}" stroke="{c["o"]}" stroke-width="3"/><circle cx="{58 + i * 58}" cy="{58 + j * 62}" r="4" fill="#fbe3a6"/>' for i in range(9) for j in range(9) if not (i > 6 and 3 <= j <= 5))
-    return s + f'<g transform="translate(508 310)" {pen(c, 3.5)}><circle r="50" fill="{c["gold"]}"/><circle r="37" fill="none" stroke="#a8741d"/><path d="M-20-10h.1M20-10h.1" stroke-width="12"/><path d="M-9 2C-6-3 6-3 9 2C8 9-8 9-9 2z" fill="{c["o"]}"/><path d="M-22 18C-12 8-6 10 0 14C6 10 12 8 22 18" fill="none"/><circle cy="44" r="30" fill="none" stroke="{c["o"]}" stroke-width="13"/><circle cy="44" r="30" fill="none" stroke="{c["gold"]}" stroke-width="7"/></g>'
+def door(c, w, h):
+    """Left leaf of the palace gate: nine rows of gold studs and a lion-dog knocker."""
+    kx, ky, cols = w - 92, h / 2, 9 if w > 400 else 5
+    s = f'<rect width="{w}" height="{h}" fill="{c["red"]}" stroke="{c["o"]}" stroke-width="6"/><rect x="18" y="18" width="{w - 36}" height="{h - 36}" fill="none" stroke="#8f2419" stroke-width="5"/>'
+    for i in range(cols):
+        for j in range(9):
+            x, y = 62 + i * (w - 124) / (cols - 1), 62 + j * (h - 124) / 8
+            if abs(x - kx) > 72 or abs(y - ky) > 92:
+                s += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="13" fill="{c["gold"]}" stroke="{c["o"]}" stroke-width="3"/><circle cx="{x - 4:.1f}" cy="{y - 4:.1f}" r="4" fill="#fbe3a6"/>'
+    return s + f'<g transform="translate({kx} {ky})" {pen(c, 3.5)}><circle r="50" fill="{c["gold"]}"/><circle r="37" fill="none" stroke="#a8741d"/><path d="M-20-10h.1M20-10h.1" stroke-width="12"/><path d="M-9 2C-6-3 6-3 9 2C8 9-8 9-9 2z" fill="{c["o"]}"/><path d="M-22 18C-12 8-6 10 0 14C6 10 12 8 22 18" fill="none"/><circle cy="44" r="30" fill="none" stroke="{c["o"]}" stroke-width="13"/><circle cy="44" r="30" fill="none" stroke="{c["gold"]}" stroke-width="7"/></g>'
 
 
-def palace(part, season, festival, level):
+def palace(part, season, festival, level, phone=False):
     c = DOG
+    # the phone view is portrait: lettering above, the same courtyard shifted below it
+    W, H, dx, dy = (600, 878, -550, 278) if phone else (1200, 600, 0, 0)
     sky, low, hill, orb, puff = SKY[part]
     night, snow = part == "night", season == "winter"
     ink, sub = ("#fff6e4", "#cfd6ea") if night else ("#2a1d1a", "#4d3b36")
@@ -156,45 +160,57 @@ def palace(part, season, festival, level):
                    ".c1{animation:c1 30s ease-in-out infinite alternate}@keyframes c1{from{transform:translateX(-60px)}to{transform:translateX(70px)}}"
                    ".c2{animation:c2 38s ease-in-out infinite alternate}@keyframes c2{from{transform:translateX(70px)}to{transform:translateX(-70px)}}"
                    ".c3{animation:c3 24s ease-in-out infinite alternate}@keyframes c3{from{transform:translateX(-14px)}to{transform:translateX(22px)}}"
-                   ".fall{animation:fa 12s linear infinite}@keyframes fa{from{transform:translate(20px,-10px) rotate(0)}to{transform:translate(-80px,630px) rotate(300deg)}}"
+                   ".fall{animation:fa 12s linear infinite}@keyframes fa{from{transform:translate(20px,-10px) rotate(0)}to{transform:translate(-80px,"
+                   f"{H + 30}px) rotate(300deg)}}}}"
                    # the resting state is open, so the gate never hides the page if animation is unavailable
-                   ".dl,.dr{transform:scaleX(.07);animation:open 2.8s .7s cubic-bezier(.6,0,.2,1) both}.dr{transform-origin:1200px 0;animation-name:openr;transform:scaleX(-.07)}"
+                   ".dl,.dr{transform:scaleX(.07);animation:open 2.8s .7s cubic-bezier(.6,0,.2,1) both}"
+                   f".dr{{transform-origin:{W}px 0;animation-name:openr;transform:scaleX(-.07)}}"
                    "@keyframes open{from{transform:scaleX(1)}to{transform:scaleX(.07)}}@keyframes openr{from{transform:scaleX(-1)}to{transform:scaleX(-.07)}}"
                    ".rise{animation:rise 1.2s 2.3s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}"
                    "@media (prefers-reduced-motion:reduce){.dl,.dr,.rise{animation:none!important}}")
-    s = f'<defs><clipPath id="view"><rect width="1200" height="600" rx="10"/></clipPath></defs><g clip-path="url(#view)"><rect width="1200" height="600" fill="{sky}"/><rect y="270" width="1200" height="330" fill="{low}"/>'
+    s = f'<defs><clipPath id="view"><rect width="{W}" height="{H}" rx="10"/></clipPath></defs><g clip-path="url(#view)"><rect width="{W}" height="{H}" fill="{sky}"/><g transform="translate({dx} {dy})"><rect y="270" width="1200" height="330" fill="{low}"/>'
     if night:
         r = random.Random(3)
-        s += '<g fill="#f7ecc6">' + "".join(f'<circle cx="{r.randint(650, 1150)}" cy="{r.randint(36, 270)}" r="{r.choice([1.5, 2, 2.8])}"/>' for _ in range(32)) + "</g>"
+        s += '<g fill="#f7ecc6">' + "".join(f'<circle cx="{r.randint(650, 1150)}" cy="{r.randint(94 if phone else 36, 270)}" r="{r.choice([1.5, 2, 2.8])}"/>' for _ in range(32)) + "</g>"
     s += f'<circle cx="1046" cy="{112 if part in ("day", "night") else 168}" r="{62 if festival == "mid-autumn" else 42}" fill="{orb}"/>'
     s += f'<path transform="translate(0 46)" d="M0 350C60 292 130 300 190 336C260 270 340 276 410 332C480 286 560 280 620 330C700 262 800 266 900 330C980 280 1090 276 1200 340V600H0z" fill="{hill}"/>'
     far, near = {"dawn": ("#cf9488", "#b0695e"), "day": ("#8bb3ad", "#5f938b"), "dusk": ("#a15c57", "#7d3f41"), "night": ("#22305a", "#101a33")}[part]
     s += skyline(far, 402, ((110, .8), (300, 1), (480, .8), (1130, .8))) + mist(436, "c1", .5 if not night else .16)
     s += skyline(near, 456, ((30, 1), (200, .85), (392, 1.05), (560, .8))) + mist(492, "c2", .75 if not night else .2)
-    s += cloud(690, 72, .5, puff, c["gold"], "c3")
+    if not phone:
+        s += cloud(690, 72, .5, puff, c["gold"], "c3")
     s += hall(c, 850, 466, 1.12, night, snow)
     # marble terrace, steps and courtyard
     s += f'<rect y="514" width="1200" height="90" fill="{ground}"/><path d="M0 550H1200M0 582H1200M120 514L60 600M300 514L260 600M480 514L460 600M1080 514L1130 600" stroke="{c["o"]}" stroke-opacity=".22" stroke-width="2.500"/>'
     s += f'<rect x="470" y="464" width="760" height="52" fill="{c["fur"]}" {pen(c)}/><rect x="462" y="458" width="768" height="12" fill="{c["fur"]}" {pen(c)}/>' + fret(486, 482, 29, 4, c["red"], 2.5)
     s += "".join(f'<rect x="{730 - i * 16}" y="{470 + i * 18}" width="{240 + i * 32}" height="19" fill="{c["fur"]}" {pen(c)}/>' for i in range(5))
     s += lantern(c, 664, 288, .95, 1.1, night) + lantern(c, 1036, 288, .95, 2.4, night)
-    if festival:
-        s += '<path d="M40 26C240 52 420 52 600 28C780 52 960 52 1160 26" fill="none" stroke="#8f2419" stroke-width="3"/>' + "".join(lantern(c, x, y, .36, i * .7, True) for i, (x, y) in enumerate(((130, 38), (250, 46), (370, 47), (490, 41), (710, 41), (830, 47), (950, 46), (1070, 38))))
     s += f'<g transform="translate(66 -26)">{branch(c, season)}</g>'
     s += f'<path d="M744 548C732 548 728 574 744 576H956C972 574 968 548 956 548z" fill="{c["red"]}" {pen(c)}/><path d="M760 562H940" stroke="{c["gold"]}" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>'
-    s += f'<g transform="translate(850 366) scale(.83)">{seated(c, level)}</g>' + drift(season)
+    s += f'<g transform="translate(850 366) scale(.83)">{seated(c, level)}</g></g>' + (drift(season, 40, 640) if phone else drift(season))
+    if festival and phone:
+        s += '<path d="M20 26C160 60 440 60 580 26" fill="none" stroke="#8f2419" stroke-width="3"/>' + "".join(lantern(c, x, y, .4, i * .7, True) for i, (x, y) in enumerate(((90, 40), (195, 49), (300, 52), (405, 49), (510, 40))))
+    elif festival:
+        s += '<path d="M40 26C240 52 420 52 600 28C780 52 960 52 1160 26" fill="none" stroke="#8f2419" stroke-width="3"/>' + "".join(lantern(c, x, y, .36, i * .7, True) for i, (x, y) in enumerate(((130, 38), (250, 46), (370, 47), (490, 41), (710, 41), (830, 47), (950, 46), (1070, 38))))
     # lettering
     hello = HELLO[part] + (", and happy Lunar New Year" if festival == "new year" else ", and happy Mid-Autumn Festival" if festival else " from Warwick")
-    top = 34 if festival else 0
-    t = text(80, 98 + top, hello, 27, ink, "600") + text(75, 184 + top * .8, "I’m Crystal", 94 - top * .4, ink, "serif")
-    for i, (a, b) in enumerate((("3rd year CS", "at the University of Warwick"), ("Secretary", "of UWCS"), ("Former Intern", "at WMG"))):
-        y = 240 + top * .3 + i * (40 if not festival else 38)
-        t += text(80, y, a, 28, ink, "600") + text(80 + width(a + " ", 28, "600"), y, b, 28, sub)
-    s += f'<g class="rise">{t}</g>' + seal(64, 520, 58, c)
-    s += f'<g class="dl">{door(c)}</g><g class="dr"><g transform="translate(1200 0)">{door(c)}</g></g>'
-    s += f'<rect width="1200" height="26" fill="{c["jade"]}" {pen(c)}/>' + fret(12, 6, 49, 4, c["gold"], 2.5) + f'</g><rect x="1.500" y="1.500" width="1197" height="597" rx="10" fill="none" stroke="{c["o"]}" stroke-width="3"/>'
+    lines = (("3rd year CS", "at the University of Warwick"), ("Secretary", "of UWCS"), ("Former Intern", "at WMG"))
+    if phone:
+        t = text(42, 116, hello, 22 if festival else 27, ink, "600") + text(38, 194, "I’m Crystal", 88, ink, "serif")
+        for i, (a, b) in enumerate(lines):
+            t += text(42, 244 + i * 40, a, 26.5, ink, "600") + text(42 + width(a + " ", 26.5, "600"), 244 + i * 40, b, 26.5, sub)
+        s += f'<g class="rise">{t}</g>' + seal(40, H - 78, 58, c)
+    else:
+        top = 34 if festival else 0
+        t = text(80, 98 + top, hello, 27, ink, "600") + text(75, 184 + top * .8, "I’m Crystal", 94 - top * .4, ink, "serif")
+        for i, (a, b) in enumerate(lines):
+            y = 240 + top * .3 + i * (40 if not festival else 38)
+            t += text(80, y, a, 28, ink, "600") + text(80 + width(a + " ", 28, "600"), y, b, 28, sub)
+        s += f'<g class="rise">{t}</g>' + seal(64, 520, 58, c)
+    s += f'<g class="dl">{door(c, W / 2, H + 20)}</g><g class="dr"><g transform="translate({W} 0)">{door(c, W / 2, H + 20)}</g></g>'
+    s += f'<rect width="{W}" height="26" fill="{c["jade"]}" {pen(c)}/>' + fret(12, 6, W // 24 - 1, 4, c["gold"], 2.5) + f'</g><rect x="1.500" y="1.500" width="{W - 3}" height="{H - 3}" rx="10" fill="none" stroke="{c["o"]}" stroke-width="3"/>'
     when = {"dawn": "at dawn", "day": "by day", "dusk": "at dusk", "night": "at night"}[part]
-    return svg(1200, 600, f"I’m Crystal. Palace gates open onto an imperial Chinese courtyard {when} in {season}, where a shih tzu waits on the steps.", css, s)
+    return svg(W, H, f"I’m Crystal. Palace gates open onto an imperial Chinese courtyard {when} in {season}, where a shih tzu waits on the steps.", css, s)
 
 
 def fetch():
@@ -238,7 +254,7 @@ def garden(c, season):
     return s + "".join(f'<path d="M{x} 172V{y}" stroke="{c["jade"]}" stroke-width="4"/>' + bloom(x, y, k, petal, c["gold"]) for x, y, k in ((372, 146, .8), (402, 152, .95), (428, 144, .75)))
 
 
-def activity(c, history, season):
+def activity(c, history, season, phone=False):
     """history: [(date, count)], oldest first."""
     run, days = streak(history), history[-DAYS:]
     level = rank_level(run)
@@ -253,7 +269,9 @@ def activity(c, history, season):
         s += f'<g transform="translate({34 + i * 34} 322)"><path d="M0-13V-9M0 9V16" stroke="{c["line"]}" stroke-width="2.500"/><ellipse rx="12" ry="9.500" fill="{c["red"] if on else "none"}" stroke="{c["red"] if on else c["ring"]}" stroke-width="2.500"/></g>'
     nxt = f"{RANKS[level + 1][0] - run} more for {RANKS[level + 1][1]}" if level + 1 < len(RANKS) else "Highest rank in the palace"
     s += text(204, 329, nxt, 19, c["sub"])
-    x0, x1, base, top = 500, 1180, 284, 112
+    if phone:
+        s = f'<g transform="translate(24 -56) scale(1.18)">{s}</g><g transform="translate(0 356)">'
+    x0, x1, base, top = (22, 578, 284, 112) if phone else (500, 1180, 284, 112)
     total = sum(n for _, n in days)
     line = f"{total} contribution{'' if total == 1 else 's'}"
     s += text(x0, 52, line, 34, c["ink"], "serif") + text(x0 + width(line + " ", 34, "serif"), 52, f"in the last {len(days)} days", 26, c["sub"])
@@ -264,7 +282,9 @@ def activity(c, history, season):
         for _, n in history:
             best = best + 1 if n else 0
             longest = max(longest, best)
-        s += text(x0 + width(now + " ", 24, "600"), 86, f"· longest {longest} days · {sum(n for _, n in history)} this past year", 22, c["sub"])
+        rest = f"· longest {longest} days · {sum(n for _, n in history)} this past year"
+        x = x0 + width(now + " ", 24, "600")
+        s += text(x, 86, rest, min(22, 22 * (x1 - x) / width(rest, 22)), c["sub"])
     peak, step = max(max(n for _, n in days), 1), (x1 - x0) / len(days)
     for i, (d, n) in enumerate(days):
         x, h = x0 + i * step, n / peak * (base - top)
@@ -276,13 +296,38 @@ def activity(c, history, season):
     first, last = (f"{d.day} {d:%b}" for d in (days[0][0], days[-1][0]))
     s += text(x0, 314, first, 20, c["sub"]) + text(x1 - width(last, 20), 314, last, 20, c["sub"])
     mood = "playing after recent work" if awake else "napping until the next commit"
-    return svg(1200, 346, f"{line} in the last {len(days)} days, {run}-day streak, palace rank {rank}. The shih tzu is {mood}.", css, s)
+    if phone:
+        s += "</g>"
+    return svg(*((600, 686) if phone else (1200, 346)), f"{line} in the last {len(days)} days, {run}-day streak, palace rank {rank}. The shih tzu is {mood}.", css, s)
+
+
+def wall(level, phone=False):
+    """The palace wall that closes the page, with the shih tzu looking over it."""
+    c, W, H = DOG, 600 if phone else 1200, 276
+    x = 300 if phone else 230
+    css = BLINK + ".peek{animation:pk 5s ease-in-out infinite alternate}@keyframes pk{0%,25%{transform:translateY(30px)}60%,100%{transform:translateY(0)}}"
+    s = f'<defs><clipPath id="over"><rect y="-26" width="{W}" height="158"/></clipPath></defs><g transform="translate(0 26)"><g clip-path="url(#over)"><g class="peek"><g transform="translate({x} 76) scale(.76)">{head(c, level=level)}</g></g></g>'
+    s += f'<rect x="3" y="140" width="{W - 6}" height="106" fill="{c["red"]}" {pen(c)}/><rect x="3" y="226" width="{W - 6}" height="20" fill="{c["fur"]}" {pen(c)}/>'
+    s += f'<path d="M3 156V128L14 116H{W - 14}L{W - 3} 128V156z" fill="{c["gold"]}" {pen(c)}/>'
+    s += "".join(f'<path d="M{q} 118V146" stroke="#a8741d" stroke-width="2.500"/><circle cx="{q + 10}" cy="152" r="8.500" fill="{c["gold"]}" {pen(c, 2.5)}/>' for q in range(12, W - 20, 20))
+    s += f'<rect x="3" y="110" width="{W - 6}" height="10" rx="3" fill="{c["gold"]}" {pen(c)}/>'
+    for m in (-1, 1):
+        s += f'<ellipse cx="{x + m * 56}" cy="112" rx="21" ry="15" fill="{c["fur"]}" {pen(c, 2.6)}/><path d="M{x + m * 56 - 6} 113v10M{x + m * 56 + 6} 113v10" stroke="{c["o"]}" stroke-width="2.400" stroke-linecap="round"/>'
+    s += text(W / 2, 205, "Thank you for visiting", 36 if phone else 34, "#fff6e4", "serif", True)
+    if not phone:
+        s += fret(60, 184, 10, 5, c["gold"], 2.5) + fret(840, 184, 10, 5, c["gold"], 2.5)
+    s += "</g>"
+    return svg(W, H, "Thank you for visiting. The shih tzu peeks over the palace wall.", css, s)
 
 
 if __name__ == "__main__":
     contributions = fetch()
     scene = moment(dt.datetime.now(ZoneInfo("Europe/London")))
     level = rank_level(streak(contributions))
-    (ROOT / "assets/palace-gate.svg").write_text(palace(*scene, level), encoding="utf-8")
-    for theme, colours in T.items():
-        (ROOT / f"assets/activity-{theme}.svg").write_text(activity(colours, contributions, scene[1]), encoding="utf-8")
+    for size, phone in (("", False), ("-phone", True)):
+        art = {f"palace-gate{size}": palace(*scene, level, phone), f"wall{size}": wall(level, phone)}
+        for theme, colours in T.items():
+            art[f"activity{size}-{theme}"] = activity(colours, contributions, scene[1], phone)
+            art[f"card-wmg{size}-{theme}"] = vessel(colours, scene[0], phone)
+        for name, drawing in art.items():
+            (ROOT / f"assets/{name}.svg").write_text(drawing, encoding="utf-8")

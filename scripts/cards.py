@@ -1,5 +1,5 @@
 """Draws the fixed artwork: project cards, article scroll and tech stack. Run by hand after editing."""
-from art import ROOT, T, both, seal, fret, head, pen, svg, text, width
+from art import DOG, ROOT, SKY, T, both, seal, fret, head, pen, svg, text, width
 
 
 def frame(c, h):
@@ -72,14 +72,17 @@ def waves(x0, x1, y, r, c, fill, cls):
     return f'<g class="{cls}">{s}</g>'
 
 
-def vessel(c):
-    """Former internship: an autonomous vessel under way."""
+def vessel(c, part, phone=False):
+    """Former internship: an autonomous vessel under way, beneath the same sky as the banner. Drawn by live.py."""
+    sky, low, hill, orb, _ = SKY[part]
     css = (".w1{animation:w1 7s linear infinite}@keyframes w1{to{transform:translateX(-56px)}}.w2{animation:w2 10s linear infinite}@keyframes w2{to{transform:translateX(56px)}}"
            ".bob{transform-origin:900px 170px;animation:bo 3.4s ease-in-out infinite alternate}@keyframes bo{from{transform:translateY(4px) rotate(-1.6deg)}to{transform:translateY(-4px) rotate(1.6deg)}}"
            ".ping{animation:pi 3s ease-out infinite}@keyframes pi{0%{opacity:0}25%{opacity:1}100%{opacity:0}}")
-    dark = c["bg"] != "#ffffff"
+    dark = part == "night"
     s = '<defs><clipPath id="sea"><rect x="640" y="6" width="554" height="248" rx="3"/></clipPath></defs><g clip-path="url(#sea)">'
-    s += f'<rect x="640" y="0" width="560" height="260" fill="{"#1d2a4a" if dark else "#e4f0ee"}"/><circle cx="1096" cy="70" r="30" fill="{"#f7ecc6" if dark else "#f3c45a"}"/>'
+    s += f'<rect x="640" y="0" width="560" height="260" fill="{sky}"/><rect x="640" y="120" width="560" height="140" fill="{low}"/><circle cx="1096" cy="{70 if part in ("day", "night") else 126}" r="30" fill="{orb}"/><path d="M640 190C700 140 750 150 800 176C880 134 960 146 1020 172C1080 146 1140 146 1200 168V260H640z" fill="{hill}"/>'
+    if dark:
+        s += '<g fill="#f7ecc6">' + "".join(f'<circle cx="{x}" cy="{y}" r="{r}"/>' for x, y, r in ((676, 40, 2), (720, 88, 1.6), (770, 30, 2.4), (960, 34, 2), (1010, 84, 1.6), (1040, 28, 2.2), (1160, 44, 1.8), (1170, 108, 2.2))) + "</g>"
     s += waves(640, 1200, 196, 28, c, "#2f7466", "w2")
     s += f'<g class="bob" {pen(c)}><path fill="{c["red"]}" d="M742 158H1064C1056 184 1040 204 1018 216H792C768 204 752 184 742 158z"/><path d="M750 174H1058" stroke="{c["gold"]}" stroke-width="5"/>'
     s += f'<path fill="{c["fur"]}" d="M800 158V122H930V158zM822 122V94H904V122z"/><path fill="{c["o"]}" stroke="none" d="M832 102H894V112H832z"/><path d="M814 140h.1M838 140h.1M862 140h.1M886 140h.1M910 140h.1" stroke="{c["jade"]}" stroke-width="11"/>'
@@ -87,36 +90,53 @@ def vessel(c):
     for i, r in enumerate((26, 44, 62)):
         for m in (-1, 1):
             s += f'<path class="ping" style="animation-delay:{i * .35 - 3:.2f}s" d="M{864 + m * r * .82:.1f} {52 - r * .57:.1f}A{r} {r} 0 0 {1 if m > 0 else 0} {864 + m * r * .82:.1f} {52 + r * .57:.1f}" fill="none" stroke="{c["acc"]}" stroke-width="4" stroke-linecap="round"/>'
-    s += waves(640, 1200, 236, 28, c, c["jade"], "w1") + f'</g><path d="M640 4V256" stroke="{c["line"]}" stroke-width="2.500"/>'
-    s += f'<rect x="3" y="3" width="1194" height="254" rx="4" fill="none" stroke="{c["line"]}" stroke-width="2.500"/><path d="M12 44V12H44M12 32H32V12M22 32V22H32" fill="none" stroke="{c["line"]}" stroke-width="2.500"/>'
+    s += waves(640, 1200, 236, 28, c, c["jade"], "w1") + "</g>"
+    title = "Former Intern at WMG: developed an autonomous vessel simulation in C++ and Unreal Engine to test marine regulatory compliance"
+    corner = f'<path d="M12 44V12H44M12 32H32V12M22 32V22H32" fill="none" stroke="{c["line"]}" stroke-width="2.500"/>'
+    if phone:
+        s = f'<g transform="translate(-683.200 -3) scale(1.072)">{s}</g><path d="M3 270H597" stroke="{c["line"]}" stroke-width="2.500"/><rect x="3" y="3" width="594" height="494" rx="4" fill="none" stroke="{c["line"]}" stroke-width="2.500"/>'
+        s += text(32, 326, "Autonomous vessel simulation", 33.5, c["ink"], "serif") + text(32, 366, "Former Intern, WMG", 27, c["ink"], "600")
+        s += text(32, 404, "Built to test whether vessels comply with", 27, c["sub"]) + text(32, 438, "marine regulations.", 27, c["sub"]) + text(32, 476, "C++, Unreal Engine", 24, c["acc"], "600")
+        return svg(600, 500, title, css, s)
+    s += f'<path d="M640 4V256" stroke="{c["line"]}" stroke-width="2.500"/><rect x="3" y="3" width="1194" height="254" rx="4" fill="none" stroke="{c["line"]}" stroke-width="2.500"/>' + corner
     s += text(52, 92, "Autonomous vessel simulation", 34, c["ink"], "serif") + text(52, 128, "Former Intern, WMG", 23, c["ink"], "600")
     s += text(52, 162, "Built to test whether vessels comply with", 23, c["sub"]) + text(52, 192, "marine regulations.", 23, c["sub"]) + text(52, 228, "C++, Unreal Engine", 20, c["acc"], "600")
-    return svg(1200, 260, "Former Intern at WMG: developed an autonomous vessel simulation in C++ and Unreal Engine to test marine regulatory compliance", css, s)
+    return svg(1200, 260, title, css, s)
 
 
-def scroll(c):
+def scroll(c, phone=False):
     """A handscroll linking to the TopUniversities story."""
+    W, H = (600, 244) if phone else (1200, 160)
     css = ".go{animation:go 1.6s ease-in-out infinite alternate}@keyframes go{to{transform:translateX(9px)}}"
-    s = f'<rect x="40" y="18" width="1120" height="124" fill="{"#fbf3e2" if c["bg"] == "#ffffff" else "#211b18"}" stroke="{c["line"]}" stroke-width="2.500"/><path d="M62 30H1138M62 130H1138" stroke="{c["line"]}" stroke-width="2"/>'
-    for x in (30, 1170):
-        s += f'<rect x="{x - 15}" y="10" width="30" height="140" rx="5" fill="{c["red"]}" {pen(c)}/><rect x="{x - 9}" y="1" width="18" height="10" rx="3" fill="{c["gold"]}" {pen(c, 2.6)}/><rect x="{x - 9}" y="149" width="18" height="10" rx="3" fill="{c["gold"]}" {pen(c, 2.6)}/>'
-    s += text(86, 70, "UBiasCV on TopUniversities", 34, c["ink"], "serif") + text(86, 108, "Read the story of building a tool to catch gender bias in AI career advice", 25, c["sub"])
-    s += f'<g class="go"><path d="M1056 80H1108M1090 62L1109 80L1090 98" fill="none" stroke="{c["acc"]}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>'
-    return svg(1200, 160, "Read the UBiasCV story on TopUniversities", css, s)
+    s = f'<rect x="40" y="18" width="{W - 80}" height="{H - 36}" fill="{"#fbf3e2" if c["bg"] == "#ffffff" else "#211b18"}" stroke="{c["line"]}" stroke-width="2.500"/><path d="M62 30H{W - 62}M62 {H - 30}H{W - 62}" stroke="{c["line"]}" stroke-width="2"/>'
+    for x in (30, W - 30):
+        s += f'<rect x="{x - 15}" y="10" width="30" height="{H - 20}" rx="5" fill="{c["red"]}" {pen(c)}/><rect x="{x - 9}" y="1" width="18" height="10" rx="3" fill="{c["gold"]}" {pen(c, 2.6)}/><rect x="{x - 9}" y="{H - 11}" width="18" height="10" rx="3" fill="{c["gold"]}" {pen(c, 2.6)}/>'
+    if phone:
+        s += text(70, 84, "UBiasCV on TopUniversities", 31, c["ink"], "serif") + text(70, 128, "Read the story of building a tool", 27, c["sub"]) + text(70, 162, "to catch gender bias in AI", 27, c["sub"]) + text(70, 194, "career advice", 27, c["sub"])
+        at = "translate(-606 90)"
+    else:
+        s += text(86, 70, "UBiasCV on TopUniversities", 34, c["ink"], "serif") + text(86, 108, "Read the story of building a tool to catch gender bias in AI career advice", 25, c["sub"])
+        at = "translate(0 0)"
+    s += f'<g transform="{at}"><g class="go"><path d="M1056 80H1108M1090 62L1109 80L1090 98" fill="none" stroke="{c["acc"]}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></g>'
+    return svg(W, H, "Read the UBiasCV story on TopUniversities", css, s)
 
 
-def tech(c):
-    """Palace name tablets hanging from a beam."""
+def tech(c, phone=False):
+    """Palace name tablets hanging from a beam; two beams on phones."""
     names = ["Python", "Java", "C++", "Haskell", "Git", "Linux", "LaTeX", "Parallelism"]
     css = ".sway{animation:sw 4s ease-in-out infinite alternate}@keyframes sw{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}"
-    s = f'<rect x="6" y="6" width="1188" height="30" rx="4" fill="{c["jade"]}" {pen(c)}/>' + fret(24, 13, 48, 4, c["gold"], 2.5)
-    w = [width(n, 25, "600") + 38 for n in names]
-    gap, x = (1188 - sum(w)) / (len(w) + 1), 6
-    for i, (n, v) in enumerate(zip(names, w)):
-        x += gap
-        s += f'<g transform="translate({x + v / 2:.1f} 36)"><g class="sway" style="animation-delay:-{i * .9:.1f}s"><path d="M{-v / 2 + 16:.1f} 0V24M{v / 2 - 16:.1f} 0V24" stroke="{c["line"]}" stroke-width="3"/><rect x="{-v / 2:.1f}" y="24" width="{v:.1f}" height="54" rx="5" fill="{c["red"]}" {pen(c)}/><rect x="{-v / 2 + 5:.1f}" y="29" width="{v - 10:.1f}" height="44" rx="2" fill="none" stroke="{c["gold"]}" stroke-width="2"/>{text(0, 60, n, 25, "#fff6e4", "600", True)}<path d="M0 78V90M-5 90V108M0 90V113M5 90V108" stroke="{c["line"]}" stroke-width="3" stroke-linecap="round"/></g></g>'
-        x += v
-    return svg(1200, 156, "Tech stack: " + ", ".join(names), css, s)
+    W, rows, size = (600, (names[:4], names[4:]), 30) if phone else (1200, (names,), 25)
+    s = ""
+    for j, row in enumerate(rows):
+        s += f'<g transform="translate(0 {j * 160})"><rect x="6" y="6" width="{W - 12}" height="30" rx="4" fill="{c["jade"]}" {pen(c)}/>' + fret(24, 13, W // 24 - 2, 4, c["gold"], 2.5)
+        w = [width(n, size, "600") + (32 if phone else 38) for n in row]
+        gap, x = (W - 12 - sum(w)) / (len(w) + 1), 6
+        for i, (n, v) in enumerate(zip(row, w)):
+            x += gap
+            s += f'<g transform="translate({x + v / 2:.1f} 36)"><g class="sway" style="animation-delay:-{(i + 4 * j) * .9:.1f}s"><path d="M{-v / 2 + 16:.1f} 0V24M{v / 2 - 16:.1f} 0V24" stroke="{c["line"]}" stroke-width="3"/><rect x="{-v / 2:.1f}" y="24" width="{v:.1f}" height="54" rx="5" fill="{c["red"]}" {pen(c)}/><rect x="{-v / 2 + 5:.1f}" y="29" width="{v - 10:.1f}" height="44" rx="2" fill="none" stroke="{c["gold"]}" stroke-width="2"/>{text(0, 60, n, size, "#fff6e4", "600", True)}<path d="M0 78V90M-5 90V108M0 90V113M5 90V108" stroke="{c["line"]}" stroke-width="3" stroke-linecap="round"/></g></g>'
+            x += v
+        s += "</g>"
+    return svg(W, 156 + 160 * (len(rows) - 1), "Tech stack: " + ", ".join(names), css, s)
 
 
 ICONS = {
@@ -130,7 +150,12 @@ ICONS = {
 
 def heading(key, title, place):
     """Section heading between gold rules that end in cloud curls."""
-    def make(c):
+    def make(c, phone=False):
+        if phone:
+            w, p = width(title, 50, "serif"), width(place, 27, "600") / 2 + 22
+            s = f'<g transform="translate({300 - w / 2 - 14:.1f} 42) scale(1.2)" fill="none" stroke="{c["acc"]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">{ICONS[key]}</g>'
+            s += text(300 - w / 2 + 26, 60, title, 50, c["ink"], "serif") + text(300, 104, place, 27, c["acc"], "600", True)
+            return svg(600, 124, title, "", s + f'<path d="M20 95H{300 - p:.1f}M{300 + p:.1f} 95H580" stroke="{c["line"]}" stroke-width="3" stroke-linecap="round"/>')
         w = width(title, 42, "serif")
         s = f'<g transform="translate({600 - w / 2 - 18:.1f} 40)" fill="none" stroke="{c["acc"]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">{ICONS[key]}</g>'
         s += text(600 - w / 2 + 22, 54, title, 42, c["ink"], "serif") + text(600, 86, place, 21, c["acc"], "600", True)
@@ -140,15 +165,24 @@ def heading(key, title, place):
     return make
 
 
-def decrees(c):
+def decrees(c, phone=False):
     """Community roles as three hanging royal decrees."""
     roles = [("Secretary", ["and Gender Inclusivity", "Officer"], "UWCS"), ("Ambassador", ["Department of", "Computer Science"], "DCS"), ("Scholar Ambassador", ["at the University", "of Warwick"], "Warwick")]
     css = ".tas{animation:ts 3.8s ease-in-out infinite alternate}@keyframes ts{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}"
     dark, s = c["bg"] != "#ffffff", ""
+    paper = "#211b18" if dark else "#fbf3e2"
+    names = "Secretary and Gender Inclusivity Officer of UWCS; Department of Computer Science Ambassador; University of Warwick Scholar Ambassador"
+    if phone:
+        for i, (title, lines, where) in enumerate(roles):
+            s += f'<g transform="translate(0 {i * 206})"><rect x="26" y="20" width="548" height="164" fill="{paper}" stroke="{c["line"]}" stroke-width="2.500"/><rect x="38" y="38" width="524" height="128" fill="none" stroke="{c["line"]}" stroke-width="2"/>'
+            for y in (8, 176):
+                s += f'<rect x="14" y="{y}" width="572" height="20" rx="4" fill="{c["red"]}" {pen(c)}/><rect x="4" y="{y + 3}" width="12" height="14" rx="3" fill="{c["gold"]}" {pen(c, 2.6)}/><rect x="584" y="{y + 3}" width="12" height="14" rx="3" fill="{c["gold"]}" {pen(c, 2.6)}/>'
+            s += text(56, 82, title, 38, c["ink"], "serif") + text(56, 118, " ".join(lines), 25.5, c["sub"]) + text(56, 152, where, 26, c["acc"], "600") + seal(488, 70, 60, c) + "</g>"
+        return svg(600, 612, names, "", s)
     for i, (title, lines, where) in enumerate(roles):
         x = 24 + i * 392
         s += f'<g transform="translate({x} 0)"><path d="M184 8L70 40M184 8L298 40" stroke="{c["line"]}" stroke-width="3"/><circle cx="184" cy="8" r="5" fill="{c["gold"]}" {pen(c, 2.5)}/>'
-        s += f'<rect x="18" y="46" width="332" height="262" fill="{"#211b18" if dark else "#fbf3e2"}" stroke="{c["line"]}" stroke-width="2.500"/><rect x="30" y="64" width="308" height="226" fill="none" stroke="{c["line"]}" stroke-width="2"/>'
+        s += f'<rect x="18" y="46" width="332" height="262" fill="{paper}" stroke="{c["line"]}" stroke-width="2.500"/><rect x="30" y="64" width="308" height="226" fill="none" stroke="{c["line"]}" stroke-width="2"/>'
         for y in (36, 298):
             s += f'<rect x="8" y="{y}" width="352" height="20" rx="4" fill="{c["red"]}" {pen(c)}/><rect x="-2" y="{y + 3}" width="12" height="14" rx="3" fill="{c["gold"]}" {pen(c, 2.6)}/><rect x="358" y="{y + 3}" width="12" height="14" rx="3" fill="{c["gold"]}" {pen(c, 2.6)}/>'
         s += text(184, 116, title, 31 if len(title) < 12 else 26, c["ink"], "serif", True)
@@ -158,13 +192,27 @@ def decrees(c):
         for t in (4, 364):
             s += f'<g transform="translate({t} 314)"><path class="tas" d="M0 0V14M-4 14V34M0 14V38M4 14V34" stroke="{c["line"]}" stroke-width="3" stroke-linecap="round"/></g>'
         s += "</g>"
-    return svg(1200, 360, "Secretary and Gender Inclusivity Officer of UWCS; Department of Computer Science Ambassador; University of Warwick Scholar Ambassador", css, s)
+    return svg(1200, 360, names, css, s)
+
+
+def plaque(label, phone=False):
+    """A contact button: red lacquer, gold rim, notched corners."""
+    c, W, H, size = (DOG, 300, 110, 48) if phone else (DOG, 330, 84, 31)
+    edge = lambda m, r: f"M{m + r} {m}H{W - m - r}A{r} {r} 0 0 0 {W - m} {m + r}V{H - m - r}A{r} {r} 0 0 0 {W - m - r} {H - m}H{m + r}A{r} {r} 0 0 0 {m} {H - m - r}V{m + r}A{r} {r} 0 0 0 {m + r} {m}z"
+    return svg(W, H, label, "", f'<path d="{edge(4, 14)}" fill="{c["red"]}" {pen(c)}/><path d="{edge(11, 14)}" fill="none" stroke="{c["gold"]}" stroke-width="2.500"/>' + text(W / 2, H / 2 + size * .34, label, size, "#fff6e4", "serif", True))
 
 
 HEADINGS = [("projects", "Projects", "The Study"), ("experience", "Experience", "The Harbour"), ("tech", "Tech Stack", "The Workshop"), ("community", "Community", "The Great Hall"), ("activity", "GitHub Activity", "The Garden")]
 
 
 if __name__ == "__main__":
+    wide = [("scroll", scroll), ("tech", tech), ("decrees", decrees), *((f"head-{k}", heading(k, t, p)) for k, t, p in HEADINGS)]
     for theme, colours in T.items():
-        for name, make in (("card-ubiascv", ubiascv), ("card-dissertation", dissertation), ("card-wmg", vessel), ("scroll", scroll), ("tech", tech), ("decrees", decrees), *((f"head-{k}", heading(k, t, p)) for k, t, p in HEADINGS)):
-            (ROOT / f"assets/{name}-{theme}.svg").write_text(make(colours), encoding="utf-8")
+        art = {"card-ubiascv": ubiascv(colours), "card-dissertation": dissertation(colours)}
+        for name, make in wide:
+            art[name], art[f"{name}-phone"] = make(colours), make(colours, True)
+        for name, drawing in art.items():
+            (ROOT / f"assets/{name}-{theme}.svg").write_text(drawing, encoding="utf-8")
+    for label in ("LinkedIn", "Email", "Projects"):
+        for size, phone in (("", False), ("-phone", True)):
+            (ROOT / f"assets/button-{label.lower()}{size}.svg").write_text(plaque(label, phone), encoding="utf-8")
