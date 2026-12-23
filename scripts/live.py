@@ -161,31 +161,24 @@ def nametag(c, phone):
             f'<rect x="{x + 6}" y="{y + 6}" width="{w - 12}" height="{h - 12}" rx="3" fill="none" stroke="{c["gold"]}" stroke-width="2"/>{words}</g>')
 
 
-def palace(part, season, festival, level, phone=False):
+MOVES = (".sway{animation:sw 3.6s ease-in-out infinite alternate}@keyframes sw{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}"
+         ".c1{animation:c1 30s ease-in-out infinite alternate}@keyframes c1{from{transform:translateX(-60px)}to{transform:translateX(70px)}}"
+         ".c2{animation:c2 38s ease-in-out infinite alternate}@keyframes c2{from{transform:translateX(70px)}to{transform:translateX(-70px)}}"
+         ".c3{animation:c3 24s ease-in-out infinite alternate}@keyframes c3{from{transform:translateX(-14px)}to{transform:translateX(22px)}}")
+
+
+def paving(night, snow):
+    if snow:
+        return "#aab6d0" if night else "#e9eef2"
+    return "#6d7391" if night else "#e6d5bd"
+
+
+def courtyard(part, season, festival=None, phone=False):
+    """Everything behind the shih tzu, from the stars down to his cushion."""
     c = DOG
-    # the phone view is portrait: lettering above, the same courtyard shifted below it
-    W, H, dx, dy = (600, 878, -550, 278) if phone else (1200, 600, 0, 0)
-    sky, low, hill, orb, puff = SKY[part]
+    _, low, hill, orb, puff = SKY[part]
     night, snow = part == "night", season == "winter"
-    ink, sub = ("#fff6e4", "#cfd6ea") if night else ("#2a1d1a", "#4d3b36")
-    ground = "#e9eef2" if snow else "#6d7391" if night else "#e6d5bd"
-    if snow and night:
-        ground = "#aab6d0"
-    css = BLINK + (".tail{animation:ta 2.4s ease-in-out infinite alternate}@keyframes ta{from{transform:rotate(-3deg)}to{transform:rotate(7deg)}}"
-                   ".sway{animation:sw 3.6s ease-in-out infinite alternate}@keyframes sw{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}"
-                   ".c1{animation:c1 30s ease-in-out infinite alternate}@keyframes c1{from{transform:translateX(-60px)}to{transform:translateX(70px)}}"
-                   ".c2{animation:c2 38s ease-in-out infinite alternate}@keyframes c2{from{transform:translateX(70px)}to{transform:translateX(-70px)}}"
-                   ".c3{animation:c3 24s ease-in-out infinite alternate}@keyframes c3{from{transform:translateX(-14px)}to{transform:translateX(22px)}}"
-                   ".fall{animation:fa 12s linear infinite}@keyframes fa{from{transform:translate(20px,-10px) rotate(0)}to{transform:translate(-80px,"
-                   f"{H + 30}px) rotate(300deg)}}}}"
-                   # the resting state is open, so the gate never hides the page if animation is unavailable
-                   ".dl,.dr{transform:scaleX(.07);animation:open 2.8s .7s cubic-bezier(.6,0,.2,1) both}"
-                   f".dr{{transform-origin:{W}px 0;animation-name:openr;transform:scaleX(-.07)}}"
-                   "@keyframes open{from{transform:scaleX(1)}to{transform:scaleX(.07)}}@keyframes openr{from{transform:scaleX(-1)}to{transform:scaleX(-.07)}}"
-                   ".rise{animation:rise 1.2s 2.3s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}"
-                   "@media (prefers-reduced-motion:reduce){.dl,.dr,.rise,.tag{animation:none!important}}"
-                   ".tag{animation:rise .9s 3.4s ease-out both}.nudge{animation:nu .9s ease-in-out infinite alternate}@keyframes nu{to{transform:translate(6px,-2px)}}")
-    s = f'<defs><clipPath id="view"><rect width="{W}" height="{H}" rx="10"/></clipPath></defs><g clip-path="url(#view)"><rect width="{W}" height="{H}" fill="{sky}"/><g transform="translate({dx} {dy})"><rect y="270" width="1200" height="330" fill="{low}"/>'
+    s = f'<rect y="270" width="1200" height="330" fill="{low}"/>'
     if night:
         r = random.Random(3)
         s += '<g fill="#f7ecc6">' + "".join(f'<circle cx="{r.randint(650, 1150)}" cy="{r.randint(94 if phone else 36, 270)}" r="{r.choice([1.5, 2, 2.8])}"/>' for _ in range(32)) + "</g>"
@@ -198,12 +191,32 @@ def palace(part, season, festival, level, phone=False):
         s += cloud(690, 72, .5, puff, c["gold"], "c3")
     s += hall(c, 850, 466, 1.12, night, snow)
     # marble terrace, steps and courtyard
-    s += f'<rect y="514" width="1200" height="90" fill="{ground}"/><path d="M0 550H1200M0 582H1200M120 514L60 600M300 514L260 600M480 514L460 600M1080 514L1130 600" stroke="{c["o"]}" stroke-opacity=".22" stroke-width="2.500"/>'
+    s += f'<rect y="514" width="1200" height="90" fill="{paving(night, snow)}"/><path d="M0 550H1200M0 582H1200M120 514L60 600M300 514L260 600M480 514L460 600M1080 514L1130 600" stroke="{c["o"]}" stroke-opacity=".22" stroke-width="2.500"/>'
     s += f'<rect x="470" y="464" width="760" height="52" fill="{c["fur"]}" {pen(c)}/><rect x="462" y="458" width="768" height="12" fill="{c["fur"]}" {pen(c)}/>' + fret(486, 482, 29, 4, c["red"], 2.5)
     s += "".join(f'<rect x="{730 - i * 16}" y="{470 + i * 18}" width="{240 + i * 32}" height="19" fill="{c["fur"]}" {pen(c)}/>' for i in range(5))
     s += lantern(c, 664, 288, .95, 1.1, night) + lantern(c, 1036, 288, .95, 2.4, night)
     s += f'<g transform="translate(66 -26)">{branch(c, season)}</g>'
     s += f'<path d="M744 548C732 548 728 574 744 576H956C972 574 968 548 956 548z" fill="{c["red"]}" {pen(c)}/><path d="M760 562H940" stroke="{c["gold"]}" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>'
+    return s
+
+
+def palace(part, season, festival, level, phone=False):
+    c = DOG
+    # the phone view is portrait: lettering above, the same courtyard shifted below it
+    W, H, dx, dy = (600, 878, -550, 278) if phone else (1200, 600, 0, 0)
+    sky, night = SKY[part][0], part == "night"
+    ink, sub = ("#fff6e4", "#cfd6ea") if night else ("#2a1d1a", "#4d3b36")
+    css = BLINK + MOVES + (".tail{animation:ta 2.4s ease-in-out infinite alternate}@keyframes ta{from{transform:rotate(-3deg)}to{transform:rotate(7deg)}}"
+                   ".fall{animation:fa 12s linear infinite}@keyframes fa{from{transform:translate(20px,-10px) rotate(0)}to{transform:translate(-80px,"
+                   f"{H + 30}px) rotate(300deg)}}}}"
+                   # the resting state is open, so the gate never hides the page if animation is unavailable
+                   ".dl,.dr{transform:scaleX(.07);animation:open 2.8s .7s cubic-bezier(.6,0,.2,1) both}"
+                   f".dr{{transform-origin:{W}px 0;animation-name:openr;transform:scaleX(-.07)}}"
+                   "@keyframes open{from{transform:scaleX(1)}to{transform:scaleX(.07)}}@keyframes openr{from{transform:scaleX(-1)}to{transform:scaleX(-.07)}}"
+                   ".rise{animation:rise 1.2s 2.3s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}"
+                   "@media (prefers-reduced-motion:reduce){.dl,.dr,.rise,.tag{animation:none!important}}"
+                   ".tag{animation:rise .9s 3.4s ease-out both}.nudge{animation:nu .9s ease-in-out infinite alternate}@keyframes nu{to{transform:translate(6px,-2px)}}")
+    s = f'<defs><clipPath id="view"><rect width="{W}" height="{H}" rx="10"/></clipPath></defs><g clip-path="url(#view)"><rect width="{W}" height="{H}" fill="{sky}"/><g transform="translate({dx} {dy})">{courtyard(part, season, festival, phone)}'
     s += f'<g transform="translate(850 366) scale(.83)">{seated(c, level)}</g></g>' + (drift(season, 40, 640) if phone else drift(season))
     if festival and phone:
         s += '<path d="M20 26C160 60 440 60 580 26" fill="none" stroke="#8f2419" stroke-width="3"/>' + "".join(lantern(c, x, y, .4, i * .7, True) for i, (x, y) in enumerate(((90, 40), (195, 49), (300, 52), (405, 49), (510, 40))))
