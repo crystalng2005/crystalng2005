@@ -145,6 +145,22 @@ def door(c, w, h):
     return s + f'<g transform="translate({kx} {ky})" {pen(c, 3.5)}><circle r="50" fill="{c["gold"]}"/><circle r="37" fill="none" stroke="#a8741d"/><path d="M-20-10h.1M20-10h.1" stroke-width="12"/><path d="M-9 2C-6-3 6-3 9 2C8 9-8 9-9 2z" fill="{c["o"]}"/><path d="M-22 18C-12 8-6 10 0 14C6 10 12 8 22 18" fill="none"/><circle cy="44" r="30" fill="none" stroke="{c["o"]}" stroke-width="13"/><circle cy="44" r="30" fill="none" stroke="{c["gold"]}" stroke-width="7"/></g>'
 
 
+def nametag(c, phone):
+    """A paper label and an arrow introducing Peanut."""
+    if phone:
+        box, words = (32, 688, 182, 78), text(123, 720, "That’s my dog,", 21.5, c["o"], "600", True) + text(123, 751, "Peanut!", 30, c["red"], "serif", True)
+        line, tip = "M136 688C136 660 152 646 190 648", "M176 635L192 648L177 662"
+    else:
+        box = (150, 398, 342, 56)
+        x = 321 - (width("That’s my dog, ", 26, "600") + width("Peanut!", 30, "serif")) / 2
+        words = text(x, 435, "That’s my dog,", 26, c["o"], "600") + text(x + width("That’s my dog, ", 26, "600"), 435, "Peanut!", 30, c["red"], "serif")
+        line, tip = "M490 428C562 466 664 456 738 406", "M716 404L740 405L732 428"
+    x, y, w, h = box
+    arrow = "".join(f'<path d="{line}{tip}" fill="none" stroke="{colour}" stroke-width="{size}" stroke-linecap="round" stroke-linejoin="round"/>' for colour, size in ((c["o"], 13), ("#fff6e4", 6.5)))
+    return (f'<g class="tag"><g class="nudge">{arrow}</g><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="#fff6e4" {pen(c)}/>'
+            f'<rect x="{x + 6}" y="{y + 6}" width="{w - 12}" height="{h - 12}" rx="3" fill="none" stroke="{c["gold"]}" stroke-width="2"/>{words}</g>')
+
+
 def palace(part, season, festival, level, phone=False):
     c = DOG
     # the phone view is portrait: lettering above, the same courtyard shifted below it
@@ -167,7 +183,8 @@ def palace(part, season, festival, level, phone=False):
                    f".dr{{transform-origin:{W}px 0;animation-name:openr;transform:scaleX(-.07)}}"
                    "@keyframes open{from{transform:scaleX(1)}to{transform:scaleX(.07)}}@keyframes openr{from{transform:scaleX(-1)}to{transform:scaleX(-.07)}}"
                    ".rise{animation:rise 1.2s 2.3s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}"
-                   "@media (prefers-reduced-motion:reduce){.dl,.dr,.rise{animation:none!important}}")
+                   "@media (prefers-reduced-motion:reduce){.dl,.dr,.rise,.tag{animation:none!important}}"
+                   ".tag{animation:rise .9s 3.4s ease-out both}.nudge{animation:nu .9s ease-in-out infinite alternate}@keyframes nu{to{transform:translate(6px,-2px)}}")
     s = f'<defs><clipPath id="view"><rect width="{W}" height="{H}" rx="10"/></clipPath></defs><g clip-path="url(#view)"><rect width="{W}" height="{H}" fill="{sky}"/><g transform="translate({dx} {dy})"><rect y="270" width="1200" height="330" fill="{low}"/>'
     if night:
         r = random.Random(3)
@@ -207,10 +224,11 @@ def palace(part, season, festival, level, phone=False):
             y = 240 + top * .3 + i * (40 if not festival else 38)
             t += text(80, y, a, 28, ink, "600") + text(80 + width(a + " ", 28, "600"), y, b, 28, sub)
         s += f'<g class="rise">{t}</g>' + seal(64, 520, 58, c)
+    s += nametag(c, phone)
     s += f'<g class="dl">{door(c, W / 2, H + 20)}</g><g class="dr"><g transform="translate({W} 0)">{door(c, W / 2, H + 20)}</g></g>'
     s += f'<rect width="{W}" height="26" fill="{c["jade"]}" {pen(c)}/>' + fret(12, 6, W // 24 - 1, 4, c["gold"], 2.5) + f'</g><rect x="1.500" y="1.500" width="{W - 3}" height="{H - 3}" rx="10" fill="none" stroke="{c["o"]}" stroke-width="3"/>'
     when = {"dawn": "at dawn", "day": "by day", "dusk": "at dusk", "night": "at night"}[part]
-    return svg(W, H, f"I’m Crystal. Palace gates open onto an imperial Chinese courtyard {when} in {season}, where a shih tzu waits on the steps.", css, s)
+    return svg(W, H, f"I’m Crystal. Palace gates open onto an imperial Chinese courtyard {when} in {season}, where a shih tzu waits on the steps. An arrow points to him: That’s my dog, Peanut!", css, s)
 
 
 def fetch():
