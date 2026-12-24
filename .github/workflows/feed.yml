@@ -26,7 +26,7 @@ jobs:
             git fetch --quiet origin main
             git reset --quiet --hard origin/main
             python3 scripts/feed.py
-            git add assets data
+            git add --all assets data README.md
             git diff --cached --quiet && exit 0
             git commit --quiet -m "Peanut had a treat"
             git push --quiet origin HEAD:main && exit 0

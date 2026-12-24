@@ -27,7 +27,7 @@ def give(state, login, today):
     state.update(count=state["count"] + 1, last=login)
     n = state["count"]
     return (f"Crunch! Peanut loved it. That was treat number {n}, and you are the last person who fed him.\n\n"
-            "Your name will appear on [Crystal's profile](https://github.com/crystalng2005) in a few minutes.")
+            "Your name will appear on [Crystal's profile](https://github.com/crystalng2005) in about a minute.")
 
 
 def biscuit(c, x, y, k, turn=0):
@@ -62,12 +62,29 @@ def treats(c, state, phone=False):
     return svg(W, H, f"Feed Peanut. {count}. {last}.", css, s)
 
 
+def publish(state):
+    """Draw the panel under a name that includes the count, and point the README at it.
+
+    GitHub serves old copies of a picture for five minutes, so only a new name shows a treat straight away.
+    The previous panel stays for anyone whose page is already open.
+    """
+    n = state["count"]
+    for old in (ROOT / "assets").glob("treats*.svg"):
+        number = re.match(r"treats-(\d+)-", old.name)
+        if not number or int(number[1]) not in (n - 1, n):
+            old.unlink()
+    for theme, colours in T.items():
+        for size, phone in (("", False), ("-phone", True)):
+            (ROOT / f"assets/treats-{n}{size}-{theme}.svg").write_text(treats(colours, state, phone), encoding="utf-8")
+    readme = ROOT / "README.md"
+    page = readme.read_text(encoding="utf-8")
+    readme.write_text(re.sub(r"assets/treats(?:-\d+)?((?:-phone)?-(?:light|dark)\.svg)", rf"assets/treats-{n}\1", page), encoding="utf-8")
+
+
 if __name__ == "__main__":
     state = json.loads(STATE.read_text(encoding="utf-8"))
     if os.environ.get("LOGIN"):
         reply = give(state, os.environ["LOGIN"], str(dt.datetime.now(ZoneInfo("Europe/London")).date()))
         STATE.write_text(json.dumps(state) + "\n", encoding="utf-8")
         pathlib.Path(os.environ["REPLY"]).write_text(reply + "\n", encoding="utf-8")
-    for theme, colours in T.items():
-        for size, phone in (("", False), ("-phone", True)):
-            (ROOT / f"assets/treats{size}-{theme}.svg").write_text(treats(colours, state, phone), encoding="utf-8")
+    publish(state)
