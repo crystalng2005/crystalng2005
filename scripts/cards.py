@@ -195,11 +195,13 @@ def decrees(c, phone=False):
     return svg(1200, 360, names, css, s)
 
 
-def plaque(label, phone=False):
-    """A contact button: red lacquer, gold rim, notched corners."""
+def plaque(label, phone=False, gold=False):
+    """A button: lacquer with a contrasting rim and notched corners. Gold and wider for the palace."""
     c, W, H, size = (DOG, 300, 110, 48) if phone else (DOG, 330, 84, 31)
+    W = W + (160 if phone else 90) if gold else W
+    face, rim, ink = (c["gold"], c["red"], c["o"]) if gold else (c["red"], c["gold"], "#fff6e4")
     edge = lambda m, r: f"M{m + r} {m}H{W - m - r}A{r} {r} 0 0 0 {W - m} {m + r}V{H - m - r}A{r} {r} 0 0 0 {W - m - r} {H - m}H{m + r}A{r} {r} 0 0 0 {m} {H - m - r}V{m + r}A{r} {r} 0 0 0 {m + r} {m}z"
-    return svg(W, H, label, "", f'<path d="{edge(4, 14)}" fill="{c["red"]}" {pen(c)}/><path d="{edge(11, 14)}" fill="none" stroke="{c["gold"]}" stroke-width="2.500"/>' + text(W / 2, H / 2 + size * .34, label, size, "#fff6e4", "serif", True))
+    return svg(W, H, label, "", f'<path d="{edge(4, 14)}" fill="{face}" {pen(c)}/><path d="{edge(11, 14)}" fill="none" stroke="{rim}" stroke-width="2.500"/>' + text(W / 2, H / 2 + size * .34, label, size, ink, "serif", True))
 
 
 HEADINGS = [("projects", "Projects", "The Study"), ("experience", "Experience", "The Harbour"), ("tech", "Tech Stack", "The Workshop"), ("community", "Community", "The Great Hall"), ("activity", "GitHub Activity", "The Garden")]
@@ -216,3 +218,5 @@ if __name__ == "__main__":
     for label in ("LinkedIn", "Email", "Projects"):
         for size, phone in (("", False), ("-phone", True)):
             (ROOT / f"assets/button-{label.lower()}{size}.svg").write_text(plaque(label, phone), encoding="utf-8")
+    for size, phone in (("", False), ("-phone", True)):
+        (ROOT / f"assets/button-palace{size}.svg").write_text(plaque("Enter the palace", phone, True), encoding="utf-8")

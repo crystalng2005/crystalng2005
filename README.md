@@ -1,4 +1,8 @@
-<picture><source media="(max-width: 600px)" srcset="assets/palace-gate-phone.svg"><img alt="I’m Crystal. 3rd year CS at the University of Warwick, Secretary of UWCS, Former Intern at WMG. Palace gates open onto an imperial Chinese courtyard that changes with the time of day and the season, where a shih tzu waits on the steps. An arrow points to him: That’s my dog, Peanut!" src="assets/palace-gate.svg" width="100%"></picture>
+<a href="https://crystalng2005.github.io/crystalng2005/"><picture><source media="(max-width: 600px)" srcset="assets/palace-gate-phone.svg"><img alt="I’m Crystal. 3rd year CS at the University of Warwick, Secretary of UWCS, Former Intern at WMG. Palace gates open onto an imperial Chinese courtyard that changes with the time of day and the season, where a shih tzu waits on the steps. An arrow points to him: That’s my dog, Peanut!" src="assets/palace-gate.svg" width="100%"></picture></a>
+
+<p align="center">
+  <a href="https://crystalng2005.github.io/crystalng2005/"><picture><source media="(max-width: 600px)" srcset="assets/button-palace-phone.svg"><img alt="Enter Peanut’s Palace, an interactive page" src="assets/button-palace.svg" width="38%"></picture></a>
+</p>
 
 <p align="center">
   <a href="https://www.linkedin.com/in/crystalng2005/"><picture><source media="(max-width: 600px)" srcset="assets/button-linkedin-phone.svg"><img alt="LinkedIn" src="assets/button-linkedin.svg" width="26%"></picture></a>
