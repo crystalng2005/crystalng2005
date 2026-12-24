@@ -95,8 +95,10 @@ def fluff(cx, cy, rx, ry, n, depth, start=-90.0, end=90.0):
     return d
 
 
-def head(c, asleep=False, level=0, pant=None):
-    """Front view, centred between the eyes. pant: True tongue out, False smiling, None now and then."""
+def head(c, asleep=False, level=0, pant=None, hat=None, plead=False):
+    """Front view, centred between the eyes. pant: True tongue out, False smiling, None now and then.
+
+    hat replaces the headwear for his rank; plead gives him big hungry puppy eyes."""
     tip, hair = c["tip"], c["hair"]
     s = (f'<defs><linearGradient id="ear" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="{c["cream"]}"/><stop offset=".62" stop-color="#a99a8a"/><stop offset=".95" stop-color="{tip}"/></linearGradient>'
          f'<radialGradient id="eye"><stop offset=".2" stop-color="#c9b6a2"/><stop offset=".62" stop-color="{c["beige"]}"/><stop offset="1" stop-color="{c["beige"]}" stop-opacity="0"/></radialGradient></defs><g fill="none" {pen(c)}>')
@@ -113,6 +115,9 @@ def head(c, asleep=False, level=0, pant=None):
     # wide-set dark eyes
     if asleep:
         s += both('<path stroke-width="4" d="M-46-1C-41 8-28 8-22 1"/>')
+    elif plead:
+        s += both('<g transform="translate(-35 0)"><g class="bl"><circle r="19" fill="#17100e" stroke="#4a3830" stroke-width="2"/><path d="M-12 9A15 15 0 0 0 12 9" stroke="#7d5746" stroke-width="3.400"/></g></g><path stroke-width="3.600" d="M-50-27C-42-34-33-37-24-37"/>')
+        s += '<g fill="#fff" stroke="none" class="bl"><circle cx="-29" cy="-7" r="6.500"/><circle cx="41" cy="-7" r="6.500"/><circle cx="-43" cy="5" r="3.200"/><circle cx="27" cy="5" r="3.200"/><circle cx="-31" cy="9" r="2"/><circle cx="39" cy="9" r="2"/></g>'
     else:
         s += both(f'<g transform="translate(-34-2)"><g class="bl"><circle r="14.500" fill="#17100e" stroke="#4a3830" stroke-width="2"/><path d="M-8 7A11 11 0 0 0 8 7" stroke="#6b4a3a" stroke-width="2.400"/></g></g>')
         s += '<g fill="#fff" stroke="none" class="bl"><circle cx="-29" cy="-7.500" r="4.600"/><circle cx="39" cy="-7.500" r="4.600"/><circle cx="-40" cy="2.500" r="2"/><circle cx="29" cy="2.500" r="2"/></g>'
@@ -125,7 +130,9 @@ def head(c, asleep=False, level=0, pant=None):
     # and the open one, tongue out
     laugh = (f'<path fill="{c["o"]}" stroke-width="2.600" d="M-27 37C-12 44 12 44 27 37C25 55 15 68 0 68C-15 68-25 55-27 37z"/><path fill="#fff" stroke="none" d="M-22 43L-17.500 43.500L-17 51zM22 43L17.500 43.500L17 51z"/>'
              '<path fill="#ee8d9c" stroke-width="2.400" d="M-12 46C-16 60-17 72-13 78C-7 83 7 83 13 78C17 72 16 60 12 46C5 43-5 43-12 46z"/><path stroke="#c9647a" stroke-width="2.200" d="M0 47V67"/>')
-    if asleep or pant is False:
+    if plead:
+        s += '<path stroke-width="3" d="M-9 53C-4 48 4 48 9 53"/>'
+    elif asleep or pant is False:
         s += smile
     elif pant:
         s += laugh
@@ -134,7 +141,7 @@ def head(c, asleep=False, level=0, pant=None):
     # upper lip and big button nose
     s += both(f'<path fill="{c["fur"]}" stroke="none" d="M1 26C-8 26-20 28-26 36C-20 42-8 45 1 40z"/><path stroke-width="2.600" d="M0 36C-4 43-17 45-26 38"/>')
     s += '<path d="M0 30V37"/><path fill="#17100e" d="M-17 14C-15 4 15 4 17 14C19 24 9 32 0 32C-9 32-19 24-17 14z"/><path stroke="#857974" stroke-width="3" d="M-8 11.500C-3 9.500 2 9.500 6 11"/><path stroke="#4b3f3c" stroke-width="2.600" d="M-9 21C-8 25-5 26-3 24.500M9 21C8 25 5 26 3 24.500"/>'
-    return s + headwear(c, level) + "</g>"
+    return s + (headwear(c, level) if hat is None else hat) + "</g>"
 
 
 def tail(c, cls="tail"):
@@ -224,11 +231,11 @@ def playing(c, level=0):
     return css, s + f'<g class="ball"><g transform="translate(24 153) rotate(-8) scale(.5)">{toy(c)}</g></g>'
 
 
-def sleeping(c, level=0):
+def sleeping(c, level=0, hat=None):
     css = (".br{transform-origin:220px 170px;animation:br 3.4s ease-in-out infinite alternate}@keyframes br{to{transform:scaleY(1.04)}}"
            ".z{animation:z 5s linear infinite;opacity:0}@keyframes z{0%{transform:translate(0,14px);opacity:0}25%,60%{opacity:1}100%{transform:translate(12px,-22px);opacity:0}}")
     s = f'<g {pen(c, 2.6)}><g class="br"><g transform="translate(292 122) scale(-.8 .8) rotate(-24)">{tail(c, "")}</g><g transform="translate(0 6)">{coat(c, 100, False)}{cloak(c, level, 100)}</g></g></g>'
-    s += f'<g transform="translate(112 102) rotate(-4) scale(.68)">{head(c, True, level)}</g>'
+    s += f'<g transform="translate(112 102) rotate(-4) scale(.68)">{head(c, True, level, hat=hat)}</g>'
     for i, (x, y, z) in enumerate(((186, 60, 20), (206, 40, 26), (232, 20, 32))):
         s += f'<g class="z" style="animation-delay:{i * .7 - 3:.1f}s">{text(x, y, "z", z, c["acc"], "serif")}</g>'
     return css, s
