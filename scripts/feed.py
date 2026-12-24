@@ -11,6 +11,8 @@ import json
 import os
 import pathlib
 import re
+import unicodedata
+import urllib.request
 import zlib
 from zoneinfo import ZoneInfo
 
@@ -22,11 +24,37 @@ TITLES = ("Royal Biscuit Bearer", "Keeper of the Snacks", "Imperial Treat Giver"
 
 
 def title(login):
-    """The palace title Peanut gives a visitor; the same person always gets the same one."""
+    """A palace title for visitors whose name is not clear; the same person always gets the same one."""
     return TITLES[zlib.crc32(login.lower().encode()) % len(TITLES)]
 
 
-def give(state, login, today):
+def profile_name(login):
+    """The name on someone's public GitHub profile, or "" if there is none or GitHub does not answer."""
+    request = urllib.request.Request(f"https://api.github.com/users/{login}", headers={"Authorization": f"Bearer {os.environ.get('GITHUB_TOKEN', '')}"})
+    try:
+        with urllib.request.urlopen(request, timeout=10) as reply:
+            return json.load(reply).get("name") or ""
+    except (OSError, ValueError):
+        return ""
+
+
+def nickname(name, login):
+    """What Peanut calls a visitor: first name from their profile, else from a username like MikeyMictan1, else a title."""
+    plain = "".join(ch for ch in unicodedata.normalize("NFKD", name) if not unicodedata.combining(ch)).replace("’", "'")
+    for word in plain.split():
+        word = word.strip(".,'\"()")
+        if word.lower() in ("dr", "mr", "mrs", "ms", "miss", "mx", "prof", "sir"):
+            continue
+        if re.fullmatch(r"[A-Za-z]+(?:['-][A-Za-z]+)*", word) and 2 <= len(word) <= 14:
+            return word[0].upper() + (word[1:].lower() if word.isupper() and len(word) > 2 else word[1:])
+        break
+    parts = re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])", login)
+    if len(parts) > 1 and 3 <= len(parts[0]) <= 14:
+        return parts[0].capitalize()
+    return title(login)
+
+
+def give(state, login, today, name=""):
     """Record a treat. Returns what to tell the visitor."""
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}", login):
         raise SystemExit("Not a GitHub username")
@@ -35,9 +63,9 @@ def give(state, login, today):
     if login.lower() in state["today"]:
         return "Peanut has already had a treat from you today. He says come back tomorrow!"
     state["today"].append(login.lower())
-    state.update(count=state["count"] + 1, last=login)
+    state.update(count=state["count"] + 1, last=login, nick=nickname(name, login))
     n = state["count"]
-    return (f"Crunch! Peanut loved it. That was treat number {n}, and he has named you **{title(login)}**.\n\n"
+    return (f"Crunch! Thank you, {state['nick']}! Peanut loved it. That was treat number {n}.\n\n"
             "Your name will appear on [Crystal's profile](https://github.com/crystalng2005) in about a minute.")
 
 
@@ -116,7 +144,8 @@ def treats(c, state, today, phone=False):
     else:
         css = BLINK + (FEAST if fed else BEG)
         s += f'<g transform="translate({x} {y})">{at_bowl(c, n, fed)}</g>'
-    words = f"Zzz... thank you, {title(name)}!" if nap else f"Thank you, {title(name)}!" if fed else "Is it dinner time yet?"
+    nick = state.get("nick") or nickname("", name)
+    words = f"Zzz... thank you, {nick}!" if nap else f"Thank you, {nick}!" if fed else "Is it dinner time yet?"
     count = f"{n:,} treat{'' if n == 1 else 's'} so far" if n else "His bowl is empty"
     last = f"Last fed by @{name}" if n and name else "Be the first to feed him"
     if phone:
@@ -157,7 +186,7 @@ if __name__ == "__main__":
     state = json.loads(STATE.read_text(encoding="utf-8"))
     today = str(dt.datetime.now(ZoneInfo("Europe/London")).date())
     if os.environ.get("LOGIN"):
-        reply = give(state, os.environ["LOGIN"], today)
+        reply = give(state, os.environ["LOGIN"], today, profile_name(os.environ["LOGIN"]))
         STATE.write_text(json.dumps(state) + "\n", encoding="utf-8")
         pathlib.Path(os.environ["REPLY"]).write_text(reply + "\n", encoding="utf-8")
     publish(state, today)
