@@ -56,12 +56,12 @@ def at_bowl(c, n, fed):
     face = lambda **k: f'<g transform="translate(0 -70) scale(.7)">{head(c, hat=hat, **k)}</g>'
     round_ = n >= 10
     rx = 112 if round_ else 74
-    s = both(f'<path fill="{c["fur"]}" {pen(c)} d="M0 -30{fluff(0, 12, rx, 50, 9, 9, -58, 88)}H0z"/>')
+    s = both(f'<path fill="{c["fur"]}" {pen(c)} d="M0 -30{fluff(0, 14, rx, 44, 10, 6.5 if round_ else 8, -58, 60)}H0z"/>')
     if round_:
         s += both(f'<path fill="none" stroke="{c["hair"]}" stroke-width="2.200" stroke-linecap="round" d="M-100 4C-104 12-104 20-101 28M-97 36C-94 42-90 46-86 49"/>')
     if fed:
         s += f'<g class="wait">{face(pant=True)}</g><g class="munch" opacity="0"><g class="chew">{face(asleep=True)}</g></g><g class="glad" opacity="0">{face(pant=False)}</g>'
-        s += "".join(biscuit(c, x, y, .72, t) for x, y, t in ((-30, -6, -14), (32, -7, 12), (2, -10, 2)))
+        s += "".join(biscuit(c, x, y, .72, t) for x, y, t in ((-24, -13, -16), (25, -14, 15), (1, -18, 3)))
     else:
         s += f'<g class="beg">{face(plead=True)}</g>'
     s += bowl(c, 0, 0, n >= 100)
@@ -104,7 +104,7 @@ def treats(c, state, today, phone=False):
     x, y = (160, 262) if phone else (164, 180)
     if nap:
         css, dog = sleeping(c, 0, chef(c))
-        s += f'<g transform="translate({x - 146} {y - 74}) scale(.8)">{dog}</g><g transform="translate({x + 128 if not phone else x + 40} {y + 38 if not phone else y + 56}) scale(.5)">{bowl(c, 0, 0, False)}</g>'
+        s += f'<g transform="translate({x - 146} {y - 74}) scale(.8)">{dog}</g><g transform="translate({x + 128 if not phone else x + 30} {y + 38 if not phone else y + 32}) scale(.5)">{bowl(c, 0, 0, False)}</g>'
     else:
         css = BLINK + (FEAST if fed else BEG)
         s += f'<g transform="translate({x} {y})">{at_bowl(c, n, fed)}</g>'
@@ -113,8 +113,8 @@ def treats(c, state, today, phone=False):
     last = f"Last fed by @{name}" if n and name else "Be the first to feed him"
     if phone:
         s += speech(c, words, 300, 20, 540, True)
-        s += text(350, 178, "Feed Peanut", 38, c["ink"], "serif")
-        s += text(350, 218, count, min(26, 26 * 226 / width(count, 26, "600")), c["ink"], "600")
+        s += text(338, 178, "Feed Peanut", 37, c["ink"], "serif")
+        s += text(338, 218, count, min(26, 26 * 236 / width(count, 26, "600")), c["ink"], "600")
         s += text(300, 368, last, min(27, 27 * 540 / width(last, 27)), c["sub"], mid=True)
         bx, by, bw, bh, z = 90, 388, 420, 78, 36
     else:
