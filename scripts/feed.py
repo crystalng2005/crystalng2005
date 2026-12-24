@@ -11,11 +11,19 @@ import json
 import os
 import pathlib
 import re
+import zlib
 from zoneinfo import ZoneInfo
 
 from art import BLINK, ROOT, T, both, fluff, head, headwear, pen, sleeping, svg, text, width
 
 STATE = ROOT / "data/treats.json"
+TITLES = ("Royal Biscuit Bearer", "Keeper of the Snacks", "Imperial Treat Giver", "Minister of Biscuits", "Guardian of the Bowl", "Royal Snack Captain",
+          "Grand Biscuit Chef", "Palace Snack Hero", "Noble Treat Friend", "Best Human Ever", "Biscuit Champion", "Chief Belly Rubber")
+
+
+def title(login):
+    """The palace title Peanut gives a visitor; the same person always gets the same one."""
+    return TITLES[zlib.crc32(login.lower().encode()) % len(TITLES)]
 
 
 def give(state, login, today):
@@ -29,7 +37,7 @@ def give(state, login, today):
     state["today"].append(login.lower())
     state.update(count=state["count"] + 1, last=login)
     n = state["count"]
-    return (f"Crunch! Peanut loved it. That was treat number {n}, and you are the last person who fed him.\n\n"
+    return (f"Crunch! Peanut loved it. That was treat number {n}, and he has named you **{title(login)}**.\n\n"
             "Your name will appear on [Crystal's profile](https://github.com/crystalng2005) in about a minute.")
 
 
@@ -108,7 +116,7 @@ def treats(c, state, today, phone=False):
     else:
         css = BLINK + (FEAST if fed else BEG)
         s += f'<g transform="translate({x} {y})">{at_bowl(c, n, fed)}</g>'
-    words = f"Zzz... thank you, {name}!" if nap else f"Thank you, {name}!" if fed else "Is it dinner time yet?"
+    words = f"Zzz... thank you, {title(name)}!" if nap else f"Thank you, {title(name)}!" if fed else "Is it dinner time yet?"
     count = f"{n:,} treat{'' if n == 1 else 's'} so far" if n else "His bowl is empty"
     last = f"Last fed by @{name}" if n and name else "Be the first to feed him"
     if phone:
